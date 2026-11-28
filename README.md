@@ -64,6 +64,11 @@ make review-ui     # 承認すると rules/ に追記され、generated/ がコ�
 実 LLM を使うときは `ANTHROPIC_API_KEY` を設定し、`--llm anthropic` を付けます（課金が発生します）。
 モデルは `INVOICE_AGENT_MODEL` で変えられます（既定 `claude-opus-5-5`）。
 
+## ブラウザで試す（Streamlit Community Cloud）
+
+`ui/review_app.py` をエントリポイントにすれば、そのまま Community Cloud で動きます。手順は [docs/deploy_streamlit_cloud.md](docs/deploy_streamlit_cloud.md)。
+サイドバーからサンプル請求書を処理し、確認キューでの判断 → ルール候補 → 承認 → 再処理、までを画面だけで試せます。
+
 ## ルールの書き方
 
 ```yaml

@@ -4,7 +4,7 @@ UV ?= uv
 RUN := $(UV) run --quiet
 export PYTHONWARNINGS := ignore::DeprecationWarning
 
-.PHONY: setup gen gen-schema _gen-schema gen-rules samples test lint fmt eval eval-update loop-check loop mine review-ui demo clean-runtime
+.PHONY: requirements setup gen gen-schema _gen-schema gen-rules samples test lint fmt eval eval-update loop-check loop mine review-ui demo clean-runtime
 
 setup:  ## 依存を入れる（PDF 読み取りの Docling は任意: uv sync --extra pdf）
 	$(UV) sync --quiet
@@ -28,6 +28,9 @@ gen-rules:
 
 samples:  ## 合成サンプルと評価ケースを作り直す
 	$(RUN) python data/samples/generate.py
+
+requirements:  ## Streamlit Community Cloud 用の requirements.txt を uv.lock から作り直す
+	$(UV) export --quiet --no-dev --no-hashes --no-emit-project --format requirements-txt -o requirements.txt
 
 lint:
 	$(RUN) ruff check .

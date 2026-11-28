@@ -34,6 +34,17 @@ else
   fail=1
 fi
 
+step "requirements.txt が uv.lock と一致すること（Streamlit Community Cloud 用）"
+if [[ -f requirements.txt ]]; then
+  expected="$(uv export --quiet --no-dev --no-hashes --no-emit-project --format requirements-txt 2>/dev/null | grep -v '^#')"
+  if [[ "$expected" != "$(grep -v '^#' requirements.txt)" ]]; then
+    echo "requirements.txt が古いです。make requirements を実行してください"
+    fail=1
+  else
+    echo "一致"
+  fi
+fi
+
 step "評価（ベースライン比較）"
 uv run --quiet python eval/run_eval.py --compare eval/baseline.json || fail=1
 
