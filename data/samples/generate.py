@@ -70,6 +70,13 @@ FREIGHT = [
          lines=[("O/F", 1200), ("THC", 300), ("Peak Season Surcharge", 200)],
          expect=("hold_for_review", [], [], ["Peak Season Surcharge"]),
          note="辞書にない費目名（PSS）があるため unmapped で確認"),
+    # M5-2 で追加した新しい請求パターン（2026-11-20 定例: B社は 2026-12-01 から2%まで許容）
+    dict(n="F11", sup="架空海運B", date="2026-12-05", ct="CT-F-B", po=2000,
+         lines=[("O/F", 1480), ("BAF", 250), ("THC", 300)], expect=("auto_register", []),
+         note="B社・2026-12-01以降。金額差1.5%は2%以内"),
+    dict(n="F12", sup="架空海運B", date="2026-12-10", ct="CT-F-B", po=2000,
+         lines=[("O/F", 1500), ("BAF", 250), ("THC", 300)], expect=("hold_for_review", ["R-TOL-001-B"]),
+         note="B社・2026-12-01以降。金額差2.5%は2%超過（上書きルールで違反）"),
 ]
 
 # 商業請求書 ----------------------------------------------------------------------

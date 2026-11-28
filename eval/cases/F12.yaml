@@ -1,0 +1,9 @@
+id: F12
+description: B社・2026-12-01以降。金額差2.5%は2%超過（上書きルールで違反）
+input: data/samples/invoices/F12.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-001-B
+  guidelines: []
+  unmapped: []

@@ -154,6 +154,14 @@ rule:R-TOL-001-A a sh:NodeShape ;
     trade:rule_id "R-TOL-001-A" ;
     trade:rule_source "{\"meeting\": \"2026-10-15 定例\", \"quote\": \"A社は燃油サーチャージ変動のため3%まで許容\"}" .
 
+rule:R-TOL-001-B a sh:NodeShape ;
+    rdfs:label "運賃請求の金額許容差（R-TOL-001-B）"@ja ;
+    sh:severity sh:Violation ;
+    sh:sparql <https://example.org/rule#R-TOL-001-B/sparql> ;
+    sh:targetClass trade:FreightInvoice ;
+    trade:rule_id "R-TOL-001-B" ;
+    trade:rule_source "{\"meeting\": \"2026-11-20 定例\", \"quote\": \"架空海運Bは2026年12月1日から運賃の許容差を2%とする、で進めます\"}" .
+
 rule:R-TOL-002 a sh:NodeShape ;
     rdfs:label "商業請求書の金額許容差"@ja ;
     sh:severity sh:Violation ;
@@ -440,6 +448,25 @@ SELECT $this ?value WHERE {
     BIND(CONCAT("invoice.total_amount=", STR(?_a2), " / po.total_amount=", STR(?_b3), " / 差=", STR(?diff), " / 許容=", STR(?tol)) AS ?value)
 }""" .
 
+<https://example.org/rule#R-TOL-001-B/sparql> a sh:SPARQLConstraint ;
+    sh:message "[R-TOL-001-B] 運賃請求の金額許容差（R-TOL-001-B）"@ja ;
+    sh:select """PREFIX trade: <https://example.org/trade#>
+PREFIX charge: <https://example.org/vocab/charge#>
+PREFIX party: <https://example.org/vocab/party#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT $this ?value WHERE {
+    $this trade:supplier ?_sup0 . FILTER(?_sup0 IN (party:kaiun_b))
+    $this trade:document_date ?_date1 .
+    FILTER(?_date1 >= "2026-12-01"^^xsd:date)
+    $this trade:total_amount ?_a2 .
+    $this trade:matched_po ?_po4 .
+    ?_po4 trade:total_amount ?_b3 .
+    BIND(ABS(?_a2 - ?_b3) AS ?diff)
+    BIND((ABS(?_b3) * 2.0 / 100) AS ?tol)
+    FILTER(?diff > ?tol)
+    BIND(CONCAT("invoice.total_amount=", STR(?_a2), " / po.total_amount=", STR(?_b3), " / 差=", STR(?diff), " / 許容=", STR(?tol)) AS ?value)
+}""" .
+
 <https://example.org/rule#R-TOL-001/sparql> a sh:SPARQLConstraint ;
     sh:message "[R-TOL-001] 運賃請求の金額許容差"@ja ;
     sh:select """PREFIX trade: <https://example.org/trade#>
@@ -450,13 +477,14 @@ SELECT $this ?value WHERE {
     $this trade:document_date ?_date0 .
     FILTER(?_date0 >= "2026-04-01"^^xsd:date)
     FILTER NOT EXISTS { $this trade:supplier ?_sup1 . FILTER(?_sup1 IN (party:kaiun_a)) $this trade:document_date ?_date2 . FILTER(?_date2 >= "2026-10-15"^^xsd:date) }
-    $this trade:total_amount ?_a3 .
-    $this trade:matched_po ?_po5 .
-    ?_po5 trade:total_amount ?_b4 .
-    BIND(ABS(?_a3 - ?_b4) AS ?diff)
-    BIND((ABS(?_b4) * 1.0 / 100) AS ?tol)
+    FILTER NOT EXISTS { $this trade:supplier ?_sup3 . FILTER(?_sup3 IN (party:kaiun_b)) $this trade:document_date ?_date4 . FILTER(?_date4 >= "2026-12-01"^^xsd:date) }
+    $this trade:total_amount ?_a5 .
+    $this trade:matched_po ?_po7 .
+    ?_po7 trade:total_amount ?_b6 .
+    BIND(ABS(?_a5 - ?_b6) AS ?diff)
+    BIND((ABS(?_b6) * 1.0 / 100) AS ?tol)
     FILTER(?diff > ?tol)
-    BIND(CONCAT("invoice.total_amount=", STR(?_a3), " / po.total_amount=", STR(?_b4), " / 差=", STR(?diff), " / 許容=", STR(?tol)) AS ?value)
+    BIND(CONCAT("invoice.total_amount=", STR(?_a5), " / po.total_amount=", STR(?_b6), " / 差=", STR(?diff), " / 許容=", STR(?tol)) AS ?value)
 }""" .
 
 <https://example.org/rule#R-TOL-002/sparql> a sh:SPARQLConstraint ;

@@ -462,6 +462,10 @@
         {
           "supplier": "架空海運A",
           "valid_from": "2026-10-15"
+        },
+        {
+          "supplier": "架空海運B",
+          "valid_from": "2026-12-01"
         }
       ],
       "overrides": null,
@@ -495,6 +499,29 @@
       "source": {
         "meeting": "2026-10-15 定例",
         "quote": "A社は燃油サーチャージ変動のため3%まで許容"
+      }
+    },
+    "R-TOL-001-B": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "compare": "invoice.total_amount",
+        "tolerance_pct": 2.0,
+        "with": "po.total_amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-001-B",
+      "kind": "compare",
+      "name": "運賃請求の金額許容差（R-TOL-001-B）",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": "R-TOL-001",
+      "scope": {
+        "supplier": "架空海運B",
+        "valid_from": "2026-12-01"
+      },
+      "source": {
+        "meeting": "2026-11-20 定例",
+        "quote": "架空海運Bは2026年12月1日から運賃の許容差を2%とする、で進めます"
       }
     },
     "R-TOL-002": {
