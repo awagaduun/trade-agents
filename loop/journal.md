@@ -43,3 +43,17 @@
 - 評価: 変化なし（テストのみの変更）
 - 気づいた課題: 本物の rules/ を前提にしたテストは今後も同じ問題を起こす。新しいテストは tmp_rules と専用の入力で書く
 - 次の候補: M5-1
+
+## 2026-11-28 M5-1 新パターン「通関業者の配送料が契約単価を超過」をルールYAMLの追加だけで判定する
+- やったこと:
+  1. 先に評価ケース K11（配送料 30,000 / 契約単価 25,000）を足した（合成データは generate.py に追記）
+  2. 評価: cases 30 → 31、match_rate 1.000 → 0.968、見逃し 0 → 1（K11 が自動登録になった）
+  3. `make mine` で規程 p.15「通関業者の配送料は料金契約の単価を上限とする」から候補 R-TOL-008 が出た
+  4. `invoice-agent approve rules/_candidates/mined_R-TOL-008.yaml` で承認 → rules/tolerance.yaml に追記、generated/ を再生成
+- 評価: cases 31、match_rate 0.968 → 1.000、見逃し 1 → 0（ベースライン更新）
+- コード変更: `bash scripts/verify_no_code_change.sh 94ffbff` で src/ の差分ゼロを確認。変わったのは
+  rules/tolerance.yaml、generated/（再生成）、data/samples、eval/cases、eval/baseline.json、loop/ だけ
+- 気づいた課題:
+  - mine で G-003（保険料の確認）と R-TOL-001-B（B社 2026-12-01 から2%）の候補も出た。G-003 は文頭の「あと、」が残っており、人の手直しが要る
+  - 期待値の R-TOL-008 という ID はケースを書いた時点で「次に振られる番号」を見込んで書いた。候補の ID が変わるとケースも直す必要がある
+- 次の候補: M5-2

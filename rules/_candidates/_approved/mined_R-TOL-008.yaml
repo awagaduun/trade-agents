@@ -1,0 +1,16 @@
+- id: R-TOL-008
+  name: 配送料は契約単価を超えない
+  applies_to: CustomsBrokerInvoice
+  check:
+    compare: invoice.charge_totals[delivery_fee].amount
+    with: contract.rates[delivery_fee].amount
+    tolerance_abs: 0
+    direction: over
+  on_violation: hold_for_review
+  source:
+    doc: 支払規程_v3.pdf
+    page: 15
+    quote: 通関業者の配送料は料金契約の単価を上限とする
+  status: candidate
+  target_file: tolerance.yaml
+  rationale: 支払規程_v3.txt から抽出（mock）

@@ -1,6 +1,6 @@
 {
   "metrics": {
-    "cases": 30,
+    "cases": 31,
     "match_rate": 1.0,
     "decision_accuracy": 1.0,
     "false_alarms": 0,

@@ -1,0 +1,13 @@
+- id: R-TOL-001-B
+  overrides: R-TOL-001
+  scope:
+    supplier: 架空海運B
+    valid_from: '2026-12-01'
+  check:
+    tolerance_pct: 2.0
+  source:
+    meeting: 2026-11-20 定例
+    quote: 架空海運Bは2026年12月1日から運賃の許容差を2%とする、で進めます
+  status: candidate
+  target_file: tolerance.yaml
+  rationale: 2026-11-20_定例.txt から抽出（mock）

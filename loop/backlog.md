@@ -4,9 +4,7 @@
 
 ## 未着手
 
-
 ### M5 ルール追加でコード変更不要の実証
-- [ ] M5-1 新パターン「通関業者の配送料が契約単価を超過」：評価ケース K11 を足す → 規程から出た候補（配送料の上限）を承認するだけで一致させる。src/ の差分ゼロ
 - [ ] M5-2 新パターン「架空海運B 2026-12-01 以降は2%まで許容」：評価ケース F11（許容内）と F12（超過）を足す → 会議録から出た上書き候補を承認するだけで一致させる
 
 
@@ -18,6 +16,7 @@
 - [ ] N-5 日次レポートを `loop/report_template.md` から自動で下書きするスクリプト
 
 ## 完了
+- [x] M5-1 新パターン「通関業者の配送料が契約単価を超過」：評価ケース K11 を足す → 規程から出た候補（配送料の上限）を承認するだけで一致させる。src/ の差分ゼロ（R-TOL-008 を承認）
 - [x] M1-1 `ontology/trade.yaml`（Invoice 3種、PurchaseOrder、BillOfLading、Contract、ImportDeclaration、ChargeAmount、Currency、Incoterms）と `make gen`（OWL / SHACL / Pydantic）（bootstrap コミット）
 - [x] M1-2 `vocab/charge_types.skos.ttl`（O/F・Ocean Freight・海上運賃 など）と取引先・通貨の辞書、名寄せのテスト（bootstrap コミット）
 - [x] M1-3 合成データ生成スクリプト：発注・B/L・契約・輸入申告と請求書3種×10件（bootstrap コミット）

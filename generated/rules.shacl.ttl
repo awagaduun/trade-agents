@@ -202,6 +202,14 @@ rule:R-TOL-007 a sh:NodeShape ;
     trade:rule_id "R-TOL-007" ;
     trade:rule_source "{\"doc\": \"支払規程_v3.pdf\", \"page\": 12, \"quote\": \"THCは料金契約の単価を上限とする\"}" .
 
+rule:R-TOL-008 a sh:NodeShape ;
+    rdfs:label "配送料は契約単価を超えない"@ja ;
+    sh:severity sh:Violation ;
+    sh:sparql <https://example.org/rule#R-TOL-008/sparql> ;
+    sh:targetClass trade:CustomsBrokerInvoice ;
+    trade:rule_id "R-TOL-008" ;
+    trade:rule_source "{\"doc\": \"支払規程_v3.pdf\", \"page\": 15, \"quote\": \"通関業者の配送料は料金契約の単価を上限とする\"}" .
+
 <https://example.org/rule#G-001/sparql> a sh:SPARQLConstraint ;
     sh:message "[G-001] 滞船料の確認"@ja ;
     sh:select """PREFIX trade: <https://example.org/trade#>
@@ -550,5 +558,23 @@ SELECT $this ?value WHERE {
     BIND(0.0 AS ?tol)
     FILTER(?diff > ?tol)
     BIND(CONCAT("invoice.charge_totals[thc].amount=", STR(?_a0), " / contract.rates[thc].amount=", STR(?_b1), " / 差=", STR(?diff), " / 許容=", STR(?tol)) AS ?value)
+}""" .
+
+<https://example.org/rule#R-TOL-008/sparql> a sh:SPARQLConstraint ;
+    sh:message "[R-TOL-008] 配送料は契約単価を超えない"@ja ;
+    sh:select """PREFIX trade: <https://example.org/trade#>
+PREFIX charge: <https://example.org/vocab/charge#>
+PREFIX party: <https://example.org/vocab/party#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+SELECT $this ?value WHERE {
+    $this trade:charge_totals ?_n2 .
+    ?_n2 trade:charge_type charge:delivery_fee ; trade:amount ?_a0 .
+    $this trade:matched_contract ?_contract3 .
+    ?_contract3 trade:rates ?_n4 .
+    ?_n4 trade:charge_type charge:delivery_fee ; trade:amount ?_b1 .
+    BIND((?_a0 - ?_b1) AS ?diff)
+    BIND(0.0 AS ?tol)
+    FILTER(?diff > ?tol)
+    BIND(CONCAT("invoice.charge_totals[delivery_fee].amount=", STR(?_a0), " / contract.rates[delivery_fee].amount=", STR(?_b1), " / 差=", STR(?diff), " / 許容=", STR(?tol)) AS ?value)
 }""" .
 

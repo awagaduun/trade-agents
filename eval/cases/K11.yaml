@@ -1,0 +1,9 @@
+id: K11
+description: 配送料 30,000 が契約単価 25,000 を超過（規程 p.15 の新しい条項）
+input: data/samples/invoices/K11.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-008
+  guidelines: []
+  unmapped: []

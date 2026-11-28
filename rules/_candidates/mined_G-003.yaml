@@ -1,0 +1,12 @@
+- id: G-003
+  name: 保険料の確認
+  applies_to: FreightInvoice
+  text: あと、保険料が運賃請求に含まれていたら、内訳を確認するのが望ましいです。
+  when:
+  - field: invoice.charge_totals[insurance].amount
+    op: exists
+  source:
+    meeting: 2026-10-15 定例
+    quote: あと、保険料が運賃請求に含まれていたら、内訳を確認するのが望ましいです
+  target_file: guidelines.yaml
+  rationale: 2026-10-15_定例.txt から抽出（mock）

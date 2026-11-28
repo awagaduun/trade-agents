@@ -624,6 +624,28 @@
         "page": 12,
         "quote": "THCは料金契約の単価を上限とする"
       }
+    },
+    "R-TOL-008": {
+      "applies_to": "CustomsBrokerInvoice",
+      "check": {
+        "compare": "invoice.charge_totals[delivery_fee].amount",
+        "direction": "over",
+        "tolerance_abs": 0,
+        "with": "contract.rates[delivery_fee].amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-008",
+      "kind": "compare",
+      "name": "配送料は契約単価を超えない",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 15,
+        "quote": "通関業者の配送料は料金契約の単価を上限とする"
+      }
     }
   }
 }
