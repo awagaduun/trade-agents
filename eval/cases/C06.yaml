@@ -1,0 +1,10 @@
+id: C06
+description: FOB なのに輸出者が海上運賃を請求。合計も発注額超過
+input: data/samples/invoices/C06.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-INC-002
+  - R-TOL-002
+  guidelines: []
+  unmapped: []

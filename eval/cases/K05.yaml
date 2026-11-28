@@ -1,0 +1,9 @@
+id: K05
+description: 登録番号の記載なし
+input: data/samples/invoices/K05.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-REQ-005
+  guidelines: []
+  unmapped: []

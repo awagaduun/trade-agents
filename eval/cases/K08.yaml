@@ -1,0 +1,9 @@
+id: K08
+description: 申告番号に対応する輸入申告がない
+input: data/samples/invoices/K08.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-REQ-004
+  guidelines: []
+  unmapped: []

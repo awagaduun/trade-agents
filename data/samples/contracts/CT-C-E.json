@@ -1,0 +1,9 @@
+{
+  "currency": "USD",
+  "document_date": "2026-04-01",
+  "document_number": "CT-C-E",
+  "id": "doc:contract/CT-C-E",
+  "incoterms": "FOB",
+  "rates": [],
+  "supplier": "party:trading_e"
+}

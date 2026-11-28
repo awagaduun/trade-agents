@@ -1,0 +1,9 @@
+id: F10
+description: 辞書にない費目名（PSS）があるため unmapped で確認
+input: data/samples/invoices/F10.txt
+expected:
+  decision: hold_for_review
+  violations: []
+  guidelines: []
+  unmapped:
+  - Peak Season Surcharge

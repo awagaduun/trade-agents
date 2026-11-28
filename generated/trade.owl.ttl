@@ -1,0 +1,743 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix linkml: <https://w3id.org/linkml/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix pav: <http://purl.org/pav/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix trade: <https://example.org/trade#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+trade:Supplier a owl:Class ;
+    rdfs:label "Supplier" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:id ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 1 ;
+            owl:onProperty trade:id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:name ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:name ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:name ] ;
+    skos:definition "取引先（SKOS の party 概念と対応）" ;
+    skos:inScheme <https://example.org/trade> .
+
+<https://example.org/trade.owl.ttl> a owl:Ontology ;
+    rdfs:label "trade" ;
+    dcterms:license "MIT" ;
+    dcterms:title "貿易請求書照合オントロジー（サンプル）" ;
+    pav:version "0.1.0" ;
+    skos:definition "請求書・発注・B/L・契約・輸入申告を表すスキーマ。 generated/ 配下の OWL / SHACL / Pydantic はこのファイルから生成する（手編集禁止）。 ルールYAMLの項目名（invoice.total_amount など）はこのスキーマのスロット名を参照する。" .
+
+trade:BillOfLading a owl:Class ;
+    rdfs:label "BillOfLading" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:gross_weight ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:gross_weight ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:gross_weight ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:containers ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:containers ],
+        trade:Document ;
+    skos:definition "船荷証券" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:CommercialInvoice a owl:Class ;
+    rdfs:label "CommercialInvoice" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:incoterms ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:country_of_origin ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:incoterms ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:country_of_origin ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom trade:Incoterms ;
+            owl:onProperty trade:incoterms ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:country_of_origin ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:product_category ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:product_category ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:product_category ],
+        trade:Invoice ;
+    skos:definition "商業請求書（輸出者）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:Contract a owl:Class ;
+    rdfs:label "Contract" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:incoterms ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:incoterms ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom trade:Incoterms ;
+            owl:onProperty trade:incoterms ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:rates ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom trade:ChargeAmount ;
+            owl:onProperty trade:rates ],
+        trade:Document ;
+    skos:definition "取引契約・料金契約" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:CustomsBrokerInvoice a owl:Class ;
+    rdfs:label "CustomsBrokerInvoice" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:declaration_number ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:declaration_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:declaration_number ],
+        trade:Invoice ;
+    skos:definition "通関業者請求書" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:FreightInvoice a owl:Class ;
+    rdfs:label "FreightInvoice" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:gross_weight ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:gross_weight ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:gross_weight ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:containers ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:containers ],
+        trade:Invoice ;
+    skos:definition "運賃請求書（船会社・フォワーダー）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:ImportDeclaration a owl:Class ;
+    rdfs:label "ImportDeclaration" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:bl_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:duty_amount ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:duty_amount ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:bl_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:bl_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:duty_amount ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:consumption_tax_amount ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:consumption_tax_amount ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:consumption_tax_amount ],
+        trade:Document ;
+    skos:definition "輸入申告（輸入許可通知書）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:PurchaseOrder a owl:Class ;
+    rdfs:label "PurchaseOrder" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:contract_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:contract_number ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:contract_number ],
+        trade:Document ;
+    skos:definition "発注" ;
+    skos:inScheme <https://example.org/trade> .
+
+<https://example.org/trade#Currency#CNY> a owl:Class ;
+    rdfs:label "CNY" ;
+    rdfs:subClassOf trade:Currency .
+
+<https://example.org/trade#Currency#EUR> a owl:Class ;
+    rdfs:label "EUR" ;
+    rdfs:subClassOf trade:Currency .
+
+<https://example.org/trade#Currency#JPY> a owl:Class ;
+    rdfs:label "JPY" ;
+    rdfs:subClassOf trade:Currency .
+
+<https://example.org/trade#Currency#USD> a owl:Class ;
+    rdfs:label "USD" ;
+    rdfs:subClassOf trade:Currency .
+
+<https://example.org/trade#Incoterms#CFR> a owl:Class ;
+    rdfs:label "CFR" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#CIF> a owl:Class ;
+    rdfs:label "CIF" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#CIP> a owl:Class ;
+    rdfs:label "CIP" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#CPT> a owl:Class ;
+    rdfs:label "CPT" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#DAP> a owl:Class ;
+    rdfs:label "DAP" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#DDP> a owl:Class ;
+    rdfs:label "DDP" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#DPU> a owl:Class ;
+    rdfs:label "DPU" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#EXW> a owl:Class ;
+    rdfs:label "EXW" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#FCA> a owl:Class ;
+    rdfs:label "FCA" ;
+    rdfs:subClassOf trade:Incoterms .
+
+<https://example.org/trade#Incoterms#FOB> a owl:Class ;
+    rdfs:label "FOB" ;
+    rdfs:subClassOf trade:Incoterms .
+
+trade:InvoiceLine a owl:Class ;
+    rdfs:label "InvoiceLine" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:unmapped ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:label_raw ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:unmapped ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:unit_price ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:label_raw ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:label_raw ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:unit_price ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:boolean ;
+            owl:onProperty trade:unmapped ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:charge_type ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:unit_price ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:amount ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:charge_type ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:amount ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:quantity ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:amount ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:charge_type ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:quantity ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:quantity ] ;
+    skos:definition "請求明細" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:charge_totals a owl:ObjectProperty ;
+    rdfs:label "charge_totals" ;
+    rdfs:range trade:ChargeAmount ;
+    skos:definition "費目別合計（match ノードが明細から計算して付与）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:lines a owl:ObjectProperty ;
+    rdfs:label "lines" ;
+    rdfs:range trade:InvoiceLine ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:rates a owl:ObjectProperty ;
+    rdfs:label "rates" ;
+    rdfs:range trade:ChargeAmount ;
+    skos:definition "契約単価" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:consumption_tax_amount a owl:DatatypeProperty ;
+    rdfs:label "consumption_tax_amount" ;
+    rdfs:range xsd:decimal ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:country_of_origin a owl:DatatypeProperty ;
+    rdfs:label "country_of_origin" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:currency a owl:ObjectProperty ;
+    rdfs:label "currency" ;
+    rdfs:range trade:Currency ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:declaration_number a owl:DatatypeProperty ;
+    rdfs:label "declaration_number" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:document_date a owl:DatatypeProperty ;
+    rdfs:label "document_date" ;
+    rdfs:range xsd:date ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:duty_amount a owl:DatatypeProperty ;
+    rdfs:label "duty_amount" ;
+    rdfs:range xsd:decimal ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:label_raw a owl:DatatypeProperty ;
+    rdfs:label "label_raw" ;
+    skos:definition "請求書に書かれた費目名（正規化前）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:matched_bl a owl:DatatypeProperty ;
+    rdfs:label "matched_bl" ;
+    rdfs:range xsd:anyURI ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:matched_contract a owl:DatatypeProperty ;
+    rdfs:label "matched_contract" ;
+    rdfs:range xsd:anyURI ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:matched_declaration a owl:DatatypeProperty ;
+    rdfs:label "matched_declaration" ;
+    rdfs:range xsd:anyURI ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:matched_po a owl:DatatypeProperty ;
+    rdfs:label "matched_po" ;
+    rdfs:range xsd:anyURI ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:name a owl:DatatypeProperty ;
+    rdfs:label "name" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:po_number a owl:DatatypeProperty ;
+    rdfs:label "po_number" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:product_category a owl:DatatypeProperty ;
+    rdfs:label "product_category" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:quantity a owl:DatatypeProperty ;
+    rdfs:label "quantity" ;
+    rdfs:range xsd:decimal ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:registration_number a owl:DatatypeProperty ;
+    rdfs:label "registration_number" ;
+    skos:definition "適格請求書発行事業者登録番号" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:supplier_name_raw a owl:DatatypeProperty ;
+    rdfs:label "supplier_name_raw" ;
+    skos:definition "請求書に書かれた取引先名（正規化前）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:total_amount a owl:DatatypeProperty ;
+    rdfs:label "total_amount" ;
+    rdfs:range xsd:decimal ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:unit_price a owl:DatatypeProperty ;
+    rdfs:label "unit_price" ;
+    rdfs:range xsd:decimal ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:unmapped a owl:DatatypeProperty ;
+    rdfs:label "unmapped" ;
+    rdfs:range xsd:boolean ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:ChargeAmount a owl:Class ;
+    rdfs:label "ChargeAmount" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:charge_type ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:amount ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:charge_type ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:amount ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:amount ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:charge_type ] ;
+    skos:definition "費目ごとの合計（請求書の charge_totals、契約の rates で使う）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:Invoice a owl:Class ;
+    rdfs:label "Invoice" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:registration_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:bl_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:matched_declaration ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:matched_contract ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:registration_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:registration_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:total_quantity ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:bl_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:bl_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:contract_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:matched_po ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:supplier_name_raw ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:matched_bl ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:matched_declaration ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:matched_contract ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:document_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:charge_totals ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:contract_number ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:supplier_name_raw ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:supplier ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:contract_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:matched_po ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:supplier_name_raw ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:matched_declaration ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:matched_contract ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:matched_bl ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:document_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:lines ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:document_number ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:matched_po ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:matched_bl ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:po_number ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom trade:ChargeAmount ;
+            owl:onProperty trade:charge_totals ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:po_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:po_number ],
+        [ owl:unionOf ( trade:CommercialInvoice trade:CustomsBrokerInvoice trade:FreightInvoice ) ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom trade:InvoiceLine ;
+            owl:onProperty trade:lines ],
+        trade:Document ;
+    skos:definition "請求書（3種類の親クラス）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:containers a owl:DatatypeProperty ;
+    rdfs:label "containers" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:Document a owl:Class ;
+    rdfs:label "Document" ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:id ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:anyURI ;
+            owl:onProperty trade:id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 1 ;
+            owl:onProperty trade:id ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:document_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:total_amount ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:date ;
+            owl:onProperty trade:document_date ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:currency ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:decimal ;
+            owl:onProperty trade:total_amount ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom xsd:string ;
+            owl:onProperty trade:document_number ],
+        [ a owl:Restriction ;
+            owl:minCardinality 0 ;
+            owl:onProperty trade:document_date ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:document_number ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:total_amount ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:currency ],
+        [ a owl:Restriction ;
+            owl:maxCardinality 1 ;
+            owl:onProperty trade:document_date ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom trade:Currency ;
+            owl:onProperty trade:currency ],
+        [ owl:unionOf ( trade:BillOfLading trade:Contract trade:ImportDeclaration trade:Invoice trade:PurchaseOrder ) ] ;
+    skos:definition "取引書類の共通部分" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:Currency a owl:Class ;
+    rdfs:label "Currency" ;
+    owl:unionOf ( <https://example.org/trade#Currency#JPY> <https://example.org/trade#Currency#USD> <https://example.org/trade#Currency#EUR> <https://example.org/trade#Currency#CNY> ) ;
+    skos:inScheme <https://example.org/trade> ;
+    linkml:permissible_values <https://example.org/trade#Currency#CNY>,
+        <https://example.org/trade#Currency#EUR>,
+        <https://example.org/trade#Currency#JPY>,
+        <https://example.org/trade#Currency#USD> .
+
+trade:amount a owl:DatatypeProperty ;
+    rdfs:label "amount" ;
+    rdfs:range xsd:decimal ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:bl_number a owl:DatatypeProperty ;
+    rdfs:label "bl_number" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:charge_type a owl:DatatypeProperty ;
+    rdfs:label "charge_type" ;
+    rdfs:range xsd:anyURI ;
+    skos:definition "費目（SKOS charge:xxx）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:contract_number a owl:DatatypeProperty ;
+    rdfs:label "contract_number" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:document_number a owl:DatatypeProperty ;
+    rdfs:label "document_number" ;
+    skos:definition "書類番号" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:gross_weight a owl:DatatypeProperty ;
+    rdfs:label "gross_weight" ;
+    rdfs:range xsd:decimal ;
+    skos:definition "総重量（kg）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:id a owl:DatatypeProperty ;
+    rdfs:label "id" ;
+    rdfs:range xsd:anyURI ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:incoterms a owl:ObjectProperty ;
+    rdfs:label "incoterms" ;
+    rdfs:range trade:Incoterms ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:supplier a owl:DatatypeProperty ;
+    rdfs:label "supplier" ;
+    rdfs:range xsd:anyURI ;
+    skos:definition "正規化後の取引先（party:xxx）" ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:total_quantity a owl:DatatypeProperty ;
+    rdfs:label "total_quantity" ;
+    rdfs:range xsd:decimal ;
+    skos:inScheme <https://example.org/trade> .
+
+trade:Incoterms a owl:Class ;
+    rdfs:label "Incoterms" ;
+    owl:unionOf ( <https://example.org/trade#Incoterms#EXW> <https://example.org/trade#Incoterms#FCA> <https://example.org/trade#Incoterms#FOB> <https://example.org/trade#Incoterms#CFR> <https://example.org/trade#Incoterms#CIF> <https://example.org/trade#Incoterms#CPT> <https://example.org/trade#Incoterms#CIP> <https://example.org/trade#Incoterms#DAP> <https://example.org/trade#Incoterms#DPU> <https://example.org/trade#Incoterms#DDP> ) ;
+    skos:inScheme <https://example.org/trade> ;
+    linkml:permissible_values <https://example.org/trade#Incoterms#CFR>,
+        <https://example.org/trade#Incoterms#CIF>,
+        <https://example.org/trade#Incoterms#CIP>,
+        <https://example.org/trade#Incoterms#CPT>,
+        <https://example.org/trade#Incoterms#DAP>,
+        <https://example.org/trade#Incoterms#DDP>,
+        <https://example.org/trade#Incoterms#DPU>,
+        <https://example.org/trade#Incoterms#EXW>,
+        <https://example.org/trade#Incoterms#FCA>,
+        <https://example.org/trade#Incoterms#FOB> .
+
+

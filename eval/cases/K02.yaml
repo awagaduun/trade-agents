@@ -1,0 +1,8 @@
+id: K02
+description: 正常（輸入消費税立替あり）
+input: data/samples/invoices/K02.txt
+expected:
+  decision: auto_register
+  violations: []
+  guidelines: []
+  unmapped: []

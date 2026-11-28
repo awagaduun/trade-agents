@@ -1,0 +1,59 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix charge: <https://example.org/vocab/charge#> .
+
+# 費目の同義語辞書。normalize ノードは prefLabel / altLabel の完全一致（大文字小文字・空白を無視）で対応付ける。
+# 一致しない費目名は LLM が候補を出し、unmapped として人の確認に回る。
+
+charge:scheme a skos:ConceptScheme ; skos:prefLabel "費目"@ja .
+
+charge:ocean_freight a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "海上運賃"@ja , "Ocean Freight"@en ;
+  skos:altLabel "O/F"@en , "OF"@en , "Sea Freight"@en , "海上運賃（O/F）"@ja .
+
+charge:baf a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "燃油サーチャージ"@ja , "Bunker Adjustment Factor"@en ;
+  skos:altLabel "BAF"@en , "Fuel Surcharge"@en , "バンカーサーチャージ"@ja .
+
+charge:thc a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "ターミナル取扱料"@ja , "Terminal Handling Charge"@en ;
+  skos:altLabel "THC"@en , "CHC"@en .
+
+charge:doc_fee a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "書類作成料"@ja , "Documentation Fee"@en ;
+  skos:altLabel "DOC FEE"@en , "B/L Fee"@en , "D/O Fee"@en .
+
+charge:demurrage a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "滞船料"@ja , "Demurrage"@en ;
+  skos:altLabel "DEM"@en , "デマレージ"@ja .
+
+charge:customs_clearance_fee a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "通関料"@ja , "Customs Clearance Fee"@en ;
+  skos:altLabel "通関手数料"@ja , "Clearance Fee"@en .
+
+charge:duty_advance a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "関税立替金"@ja , "Duty Advance"@en ;
+  skos:altLabel "関税"@ja , "Import Duty"@en .
+
+charge:consumption_tax_advance a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "輸入消費税立替金"@ja , "Import Consumption Tax Advance"@en ;
+  skos:altLabel "輸入消費税"@ja .
+
+charge:handling_fee a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "取扱手数料"@ja , "Handling Fee"@en ;
+  skos:altLabel "ハンドリングチャージ"@ja .
+
+charge:delivery_fee a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "配送料"@ja , "Delivery Charge"@en ;
+  skos:altLabel "横持ち料"@ja , "Trucking"@en .
+
+charge:goods a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "商品代金"@ja , "Goods"@en ;
+  skos:altLabel "Merchandise"@en , "Product"@en .
+
+charge:insurance a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "保険料"@ja , "Insurance"@en ;
+  skos:altLabel "Cargo Insurance"@en , "Marine Insurance"@en .
+
+charge:misc a skos:Concept ; skos:inScheme charge:scheme ;
+  skos:prefLabel "雑費"@ja , "Miscellaneous"@en ;
+  skos:altLabel "Misc"@en , "Other Charges"@en .

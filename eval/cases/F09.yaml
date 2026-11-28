@@ -1,0 +1,9 @@
+id: F09
+description: 滞船料あり。違反はないがガイドラインG-001で確認推奨
+input: data/samples/invoices/F09.txt
+expected:
+  decision: hold_for_review
+  violations: []
+  guidelines:
+  - G-001
+  unmapped: []

@@ -1,0 +1,8 @@
+id: F01
+description: 正常。金額・コンテナ・重量すべて一致
+input: data/samples/invoices/F01.txt
+expected:
+  decision: auto_register
+  violations: []
+  guidelines: []
+  unmapped: []

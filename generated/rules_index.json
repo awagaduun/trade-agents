@@ -1,0 +1,629 @@
+{
+  "guidelines": {
+    "G-001": {
+      "applies_to": "FreightInvoice",
+      "file": "guidelines.yaml",
+      "id": "G-001",
+      "name": "滞船料の確認",
+      "source": {
+        "meeting": "2026-09-10 経理・物流合同会議",
+        "quote": "デマレージは原因を確認してから払うこと。機械的に払わない"
+      },
+      "text": "滞船料（デマレージ）は発生経緯が当社起因か船社起因かで負担が変わる。通関遅延などの記録を確認してから承認する。",
+      "when": [
+        {
+          "field": "invoice.charge_totals[demurrage].amount",
+          "op": "exists"
+        }
+      ]
+    },
+    "G-002": {
+      "applies_to": "Invoice",
+      "file": "guidelines.yaml",
+      "id": "G-002",
+      "name": "雑費の内訳確認",
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 10,
+        "quote": "雑費名目の請求は内訳の確認が望ましい"
+      },
+      "text": "雑費は内訳が不明確になりやすい。金額の大小にかかわらず請求元に内訳を確認するのが望ましい。",
+      "when": [
+        {
+          "field": "invoice.charge_totals[misc].amount",
+          "op": "exists"
+        }
+      ]
+    }
+  },
+  "rules": {
+    "R-INC-001": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "derive": {
+          "then": {
+            "field": "invoice.charge_totals[ocean_freight].amount",
+            "op": "not_exists"
+          },
+          "when": [
+            {
+              "field": "contract.incoterms",
+              "op": "in",
+              "values": [
+                "CFR",
+                "CIF",
+                "CPT",
+                "CIP",
+                "DAP",
+                "DPU",
+                "DDP"
+              ]
+            }
+          ]
+        }
+      },
+      "file": "incoterms.yaml",
+      "id": "R-INC-001",
+      "kind": "derive",
+      "name": "C/D条件では海上運賃は売主負担",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 14,
+        "quote": "CIF・CFR等の条件では海上運賃は売主負担のため、買主宛の運賃請求は支払わない"
+      }
+    },
+    "R-INC-002": {
+      "applies_to": "CommercialInvoice",
+      "check": {
+        "derive": {
+          "then": {
+            "field": "invoice.charge_totals[ocean_freight].amount",
+            "op": "not_exists"
+          },
+          "when": [
+            {
+              "field": "contract.incoterms",
+              "op": "in",
+              "values": [
+                "EXW",
+                "FCA",
+                "FOB"
+              ]
+            }
+          ]
+        }
+      },
+      "file": "incoterms.yaml",
+      "id": "R-INC-002",
+      "kind": "derive",
+      "name": "E/F条件では商業請求書に海上運賃を含めない",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 14,
+        "quote": "FOB等の条件では運賃は買主手配のため、輸出者の請求に運賃を含めてはならない"
+      }
+    },
+    "R-INC-003": {
+      "applies_to": "CommercialInvoice",
+      "check": {
+        "derive": {
+          "then": {
+            "field": "invoice.incoterms",
+            "op": "eq",
+            "value_from": "contract.incoterms"
+          },
+          "when": [
+            {
+              "field": "contract.incoterms",
+              "op": "exists"
+            }
+          ]
+        }
+      },
+      "file": "incoterms.yaml",
+      "id": "R-INC-003",
+      "kind": "derive",
+      "name": "商業請求書の貿易条件は契約と一致",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 14,
+        "quote": "請求書の貿易条件は売買契約と一致すること"
+      }
+    },
+    "R-INC-004": {
+      "applies_to": "CustomsBrokerInvoice",
+      "check": {
+        "derive": {
+          "then": {
+            "field": "invoice.charge_totals[duty_advance].amount",
+            "op": "not_exists"
+          },
+          "when": [
+            {
+              "field": "contract.incoterms",
+              "op": "eq",
+              "value": "DDP"
+            }
+          ]
+        }
+      },
+      "file": "incoterms.yaml",
+      "id": "R-INC-004",
+      "kind": "derive",
+      "name": "DDP条件では関税立替金は売主負担",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 14,
+        "quote": "DDP条件では関税は売主負担のため、関税立替金は売主へ請求する"
+      }
+    },
+    "R-INC-005": {
+      "applies_to": "CommercialInvoice",
+      "check": {
+        "derive": {
+          "then": {
+            "field": "invoice.charge_totals[insurance].amount",
+            "op": "not_exists"
+          },
+          "when": [
+            {
+              "field": "contract.incoterms",
+              "op": "in",
+              "values": [
+                "CIF",
+                "CIP"
+              ]
+            }
+          ]
+        }
+      },
+      "file": "incoterms.yaml",
+      "id": "R-INC-005",
+      "kind": "derive",
+      "name": "CIF/CIP条件では商業請求書に保険料を別建てしない",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 14,
+        "quote": "CIF・CIP条件の保険料は価格に含まれ、別途請求は認めない"
+      }
+    },
+    "R-MAT-001": {
+      "applies_to": "Invoice",
+      "check": {
+        "derive": {
+          "then": {
+            "field": "invoice.currency",
+            "op": "eq",
+            "value_from": "po.currency"
+          },
+          "when": [
+            {
+              "field": "po.currency",
+              "op": "exists"
+            }
+          ]
+        }
+      },
+      "file": "matching.yaml",
+      "id": "R-MAT-001",
+      "kind": "derive",
+      "name": "請求通貨は発注通貨と一致",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 9,
+        "quote": "請求通貨は発注時の通貨と一致すること"
+      }
+    },
+    "R-MAT-002": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "match_count": {
+          "left": "invoice.containers",
+          "right": "bl.containers"
+        }
+      },
+      "file": "matching.yaml",
+      "id": "R-MAT-002",
+      "kind": "match_count",
+      "name": "運賃請求のコンテナ番号はB/Lと一致",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 12,
+        "quote": "請求対象のコンテナは船荷証券記載のコンテナと一致すること"
+      }
+    },
+    "R-MAT-003": {
+      "applies_to": "CustomsBrokerInvoice",
+      "check": {
+        "derive": {
+          "then": {
+            "field": "invoice.bl_number",
+            "op": "eq",
+            "value_from": "declaration.bl_number"
+          },
+          "when": [
+            {
+              "field": "declaration.bl_number",
+              "op": "exists"
+            }
+          ]
+        }
+      },
+      "file": "matching.yaml",
+      "id": "R-MAT-003",
+      "kind": "derive",
+      "name": "通関業者請求のB/L番号は輸入申告と一致",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 15,
+        "quote": "通関業者の請求は対象貨物の船荷証券番号を確認する"
+      }
+    },
+    "R-REQ-001": {
+      "applies_to": "Invoice",
+      "check": {
+        "required": [
+          "invoice.document_number",
+          "invoice.document_date",
+          "invoice.supplier",
+          "invoice.currency",
+          "invoice.total_amount"
+        ]
+      },
+      "file": "required.yaml",
+      "id": "R-REQ-001",
+      "kind": "required",
+      "name": "請求書の基本項目",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 8,
+        "quote": "請求書には請求番号、日付、請求元、通貨、合計金額の記載を要する"
+      }
+    },
+    "R-REQ-002": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "required": [
+          "invoice.bl_number",
+          "bl"
+        ]
+      },
+      "file": "required.yaml",
+      "id": "R-REQ-002",
+      "kind": "required",
+      "name": "運賃請求書はB/L番号と対応するB/Lが必要",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 12,
+        "quote": "運賃請求は船荷証券番号により照合する"
+      }
+    },
+    "R-REQ-003": {
+      "applies_to": "CommercialInvoice",
+      "check": {
+        "required": [
+          "invoice.po_number",
+          "invoice.incoterms",
+          "invoice.country_of_origin"
+        ]
+      },
+      "file": "required.yaml",
+      "id": "R-REQ-003",
+      "kind": "required",
+      "name": "商業請求書は発注番号・インコタームズ・原産国が必要",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 13,
+        "quote": "商業請求書には発注番号、貿易条件、原産国の記載を要する"
+      }
+    },
+    "R-REQ-004": {
+      "applies_to": "CustomsBrokerInvoice",
+      "check": {
+        "required": [
+          "invoice.declaration_number",
+          "declaration"
+        ]
+      },
+      "file": "required.yaml",
+      "id": "R-REQ-004",
+      "kind": "required",
+      "name": "通関業者請求書は申告番号と対応する輸入申告が必要",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 15,
+        "quote": "通関業者の請求は輸入申告番号により照合する"
+      }
+    },
+    "R-REQ-005": {
+      "applies_to": "CustomsBrokerInvoice",
+      "check": {
+        "required": [
+          "invoice.registration_number"
+        ]
+      },
+      "file": "required.yaml",
+      "id": "R-REQ-005",
+      "kind": "required",
+      "name": "国内事業者の請求書は登録番号が必要",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 9,
+        "quote": "国内事業者からの請求書は適格請求書発行事業者の登録番号を確認する"
+      }
+    },
+    "R-REQ-006": {
+      "applies_to": "CommercialInvoice",
+      "check": {
+        "required": [
+          "po"
+        ]
+      },
+      "file": "required.yaml",
+      "id": "R-REQ-006",
+      "kind": "required",
+      "name": "商業請求書は対応する発注が必要",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 13,
+        "quote": "発注のない商品代金の請求は支払わない"
+      }
+    },
+    "R-REQ-007": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "required": [
+          "po"
+        ]
+      },
+      "file": "required.yaml",
+      "id": "R-REQ-007",
+      "kind": "required",
+      "name": "運賃請求書は対応する発注が必要",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 12,
+        "quote": "運賃は発注（輸送手配）に基づき支払う"
+      }
+    },
+    "R-TOL-001": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "compare": "invoice.total_amount",
+        "tolerance_pct": 1.0,
+        "with": "po.total_amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-001",
+      "kind": "compare",
+      "name": "運賃請求の金額許容差",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [
+        {
+          "supplier": "架空海運A",
+          "valid_from": "2026-10-15"
+        }
+      ],
+      "overrides": null,
+      "scope": {
+        "valid_from": "2026-04-01"
+      },
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 12,
+        "quote": "運賃は発注額の±1%以内"
+      }
+    },
+    "R-TOL-001-A": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "compare": "invoice.total_amount",
+        "tolerance_pct": 3.0,
+        "with": "po.total_amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-001-A",
+      "kind": "compare",
+      "name": "運賃請求の金額許容差（R-TOL-001-A）",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": "R-TOL-001",
+      "scope": {
+        "supplier": "架空海運A",
+        "valid_from": "2026-10-15"
+      },
+      "source": {
+        "meeting": "2026-10-15 定例",
+        "quote": "A社は燃油サーチャージ変動のため3%まで許容"
+      }
+    },
+    "R-TOL-002": {
+      "applies_to": "CommercialInvoice",
+      "check": {
+        "compare": "invoice.total_amount",
+        "tolerance_pct": 0.5,
+        "with": "po.total_amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-002",
+      "kind": "compare",
+      "name": "商業請求書の金額許容差",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 13,
+        "quote": "商品代金は発注額の±0.5%以内"
+      }
+    },
+    "R-TOL-003": {
+      "applies_to": "CommercialInvoice",
+      "check": {
+        "compare": "invoice.total_quantity",
+        "tolerance_abs": 0,
+        "with": "bl.total_quantity"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-003",
+      "kind": "compare",
+      "name": "商業請求書の数量とB/L数量の一致",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 13,
+        "quote": "請求数量は船荷証券の数量と一致すること"
+      }
+    },
+    "R-TOL-004": {
+      "applies_to": "CustomsBrokerInvoice",
+      "check": {
+        "compare": "invoice.charge_totals[customs_clearance_fee].amount",
+        "direction": "over",
+        "tolerance_abs": 0,
+        "with": "contract.rates[customs_clearance_fee].amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-004",
+      "kind": "compare",
+      "name": "通関料は契約単価を超えない",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 15,
+        "quote": "通関料は料金契約の単価を上限とする"
+      }
+    },
+    "R-TOL-005": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "compare": "invoice.gross_weight",
+        "tolerance_pct": 2.0,
+        "with": "bl.gross_weight"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-005",
+      "kind": "compare",
+      "name": "運賃請求の重量とB/L重量の許容差",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 12,
+        "quote": "請求重量は船荷証券の総重量の±2%以内"
+      }
+    },
+    "R-TOL-006": {
+      "applies_to": "CustomsBrokerInvoice",
+      "check": {
+        "compare": "invoice.charge_totals[duty_advance].amount",
+        "tolerance_abs": 0,
+        "with": "declaration.duty_amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-006",
+      "kind": "compare",
+      "name": "関税立替金は輸入申告の関税額と一致",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 15,
+        "quote": "関税立替金は輸入許可通知書の関税額と一致すること"
+      }
+    },
+    "R-TOL-007": {
+      "applies_to": "FreightInvoice",
+      "check": {
+        "compare": "invoice.charge_totals[thc].amount",
+        "direction": "over",
+        "tolerance_abs": 0,
+        "with": "contract.rates[thc].amount"
+      },
+      "file": "tolerance.yaml",
+      "id": "R-TOL-007",
+      "kind": "compare",
+      "name": "THCは契約単価を超えない",
+      "on_violation": "hold_for_review",
+      "overridden_by_scopes": [],
+      "overrides": null,
+      "scope": {},
+      "source": {
+        "doc": "支払規程_v3.pdf",
+        "page": 12,
+        "quote": "THCは料金契約の単価を上限とする"
+      }
+    }
+  }
+}

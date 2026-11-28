@@ -1,0 +1,9 @@
+id: F05
+description: A社だが上書きルールの有効開始（2026-10-15）前なので1%が適用
+input: data/samples/invoices/F05.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-001
+  guidelines: []
+  unmapped: []

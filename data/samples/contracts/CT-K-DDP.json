@@ -1,0 +1,14 @@
+{
+  "currency": "JPY",
+  "document_date": "2026-04-01",
+  "document_number": "CT-K-DDP",
+  "id": "doc:contract/CT-K-DDP",
+  "incoterms": "DDP",
+  "rates": [
+    {
+      "amount": 11800,
+      "charge_type": "charge:customs_clearance_fee"
+    }
+  ],
+  "supplier": "party:tsukan_f"
+}

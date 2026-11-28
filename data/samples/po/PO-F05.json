@@ -1,0 +1,9 @@
+{
+  "contract_number": "CT-F-A",
+  "currency": "USD",
+  "document_date": "2026-09-01",
+  "document_number": "PO-F05",
+  "id": "doc:po/PO-F05",
+  "supplier": "party:kaiun_a",
+  "total_amount": 2000
+}

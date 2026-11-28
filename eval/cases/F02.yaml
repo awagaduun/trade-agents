@@ -1,0 +1,9 @@
+id: F02
+description: 金額差0.8%（許容内）だが請求重量がB/L比+4.4%
+input: data/samples/invoices/F02.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-005
+  guidelines: []
+  unmapped: []

@@ -1,0 +1,9 @@
+id: K04
+description: 関税立替金 41,500 が申告の関税額 41,000 と不一致
+input: data/samples/invoices/K04.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-006
+  guidelines: []
+  unmapped: []

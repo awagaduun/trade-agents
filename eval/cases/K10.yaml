@@ -1,0 +1,10 @@
+id: K10
+description: 取引先が辞書にない（unmapped）。請求元が確定しないため基本項目も欠ける
+input: data/samples/invoices/K10.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-REQ-001
+  guidelines: []
+  unmapped:
+  - 架空通関H

@@ -1,0 +1,186 @@
+id: https://example.org/rules
+name: rules
+title: ルールYAMLのスキーマ
+description: >-
+  rules/*.yaml と rules/_candidates/*.yaml の1件ずつがこのスキーマの Rule（または Guideline）に従う。
+  check の種類は compare / required / derive / match_count の4つ。種類を増やすのはコード変更になるので、
+  増やすときは loop/journal.md に理由を書き、人に確認する。
+prefixes:
+  linkml: https://w3id.org/linkml/
+  rules: https://example.org/rules#
+default_prefix: rules
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  Any:
+    class_uri: linkml:Any
+
+  Rule:
+    description: 判定ルール1件
+    slots: [id, name, description, applies_to, scope, check, on_violation, source, overrides, status, target_file, rationale]
+    slot_usage:
+      id:
+        required: true
+        pattern: "^R-[A-Z]+-[0-9]{3}(-[A-Z0-9]+)?$"
+      source:
+        required: true
+
+  Guideline:
+    description: 文章でしか書けない判断の目安。判定（合否）には使わず、該当したら「推奨」として人の確認に回す
+    slots: [id, name, text, applies_to, when, source]
+    slot_usage:
+      id:
+        required: true
+        pattern: "^G-[0-9]{3}$"
+      text:
+        required: true
+      source:
+        required: true
+
+  Scope:
+    description: 適用範囲。書かない項目は「すべて」
+    slots: [supplier, product_category, valid_from, valid_to]
+
+  Check:
+    description: >-
+      判定内容。compare / required / derive / match_count のどれか1つを書く。
+      overrides 付きのルールでは、上書きしたい項目だけを書けばよい（例：tolerance_pct だけ）。
+    slots: [compare, with, tolerance_pct, tolerance_abs, direction, required, derive, match_count]
+
+  Derive:
+    description: 導出ルール。when の条件がすべて成り立つとき、then が成り立たなければ違反
+    slots: [when, then]
+
+  MatchCount:
+    description: left と right の値の集合（件数と値）が一致しなければ違反
+    slots: [left, right]
+
+  Condition:
+    slots: [field, op, value, values, value_from]
+    slot_usage:
+      field:
+        required: true
+      op:
+        required: true
+
+  Source:
+    description: 出典。文書（doc + page）か会議（meeting）のどちらかと、引用（quote）が必須
+    slots: [doc, page, section, meeting, quote]
+    slot_usage:
+      quote:
+        required: true
+
+slots:
+  id:
+    identifier: true
+  name:
+  description:
+  text:
+  applies_to:
+    description: オントロジーのクラス名（FreightInvoice など）
+  scope:
+    range: Scope
+    inlined: true
+  check:
+    range: Check
+    inlined: true
+  on_violation:
+    range: OnViolation
+  source:
+    range: Source
+    inlined: true
+  overrides:
+    description: 上書きするルールのID
+  status:
+    range: RuleStatus
+  target_file:
+    description: 候補を承認したときに追記する rules/ 配下のファイル名
+  rationale:
+    description: 候補を出した理由（rule_miner / learn が書く）
+  supplier:
+    description: 取引先の prefLabel か notation。"*" は全取引先
+  product_category:
+  valid_from:
+    range: date
+  valid_to:
+    range: date
+  compare:
+    description: 比べる項目（例 invoice.total_amount）
+  with:
+    description: 比べる相手（例 po.total_amount）
+  tolerance_pct:
+    range: float
+    minimum_value: 0
+  tolerance_abs:
+    range: float
+    minimum_value: 0
+  direction:
+    range: Direction
+  required:
+    multivalued: true
+    description: 必須の項目（例 invoice.document_number）または書類（例 po）
+  derive:
+    range: Derive
+    inlined: true
+  match_count:
+    range: MatchCount
+    inlined: true
+  when:
+    range: Condition
+    multivalued: true
+    inlined_as_list: true
+  then:
+    range: Condition
+    inlined: true
+  left:
+  right:
+  field:
+  op:
+    range: Operator
+  value:
+    range: Any
+  values:
+    range: Any
+    multivalued: true
+  value_from:
+    description: 比較相手を別の項目から取る（例 contract.incoterms）
+  doc:
+  page:
+    range: integer
+  section:
+  meeting:
+  quote:
+
+enums:
+  OnViolation:
+    permissible_values:
+      hold_for_review:
+        description: 人の確認キューに回す
+      warn:
+        description: 警告のみ（自動登録は止めない）
+  RuleStatus:
+    permissible_values:
+      active:
+      candidate:
+  Direction:
+    permissible_values:
+      both:
+        description: 差の絶対値で判定
+      over:
+        description: compare が with を上回ったときだけ違反
+      under:
+        description: compare が with を下回ったときだけ違反
+  Operator:
+    permissible_values:
+      eq:
+      ne:
+      in:
+      not_in:
+      gt:
+      gte:
+      lt:
+      lte:
+      exists:
+      not_exists:

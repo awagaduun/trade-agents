@@ -1,0 +1,8 @@
+id: F04
+description: A社・2026-10-15以降。金額差2.5%は上書きルールR-TOL-001-A（3%）で許容
+input: data/samples/invoices/F04.txt
+expected:
+  decision: auto_register
+  violations: []
+  guidelines: []
+  unmapped: []
