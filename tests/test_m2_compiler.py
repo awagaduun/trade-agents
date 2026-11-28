@@ -26,7 +26,7 @@ def test_override_is_merged_and_excluded_from_base():
     assert a.check["compare"] == "invoice.total_amount"  # 基本ルールから引き継ぐ
     assert a.applies_to == "FreightInvoice"
     assert a.scope == {"supplier": "架空海運A", "valid_from": "2026-10-15"}
-    assert rules["R-TOL-001"].excluded_scopes == [a.scope]
+    assert a.scope in rules["R-TOL-001"].excluded_scopes  # 上書きが増えても壊れないよう「含む」で確かめる
 
 
 def test_compile_is_deterministic():
