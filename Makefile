@@ -4,7 +4,7 @@ UV ?= uv
 RUN := $(UV) run --quiet
 export PYTHONWARNINGS := ignore::DeprecationWarning
 
-.PHONY: requirements setup gen gen-schema _gen-schema gen-rules samples test lint fmt eval eval-update loop-check loop mine review-ui demo clean-runtime
+.PHONY: requirements setup gen gen-schema _gen-schema gen-rules samples test lint fmt eval eval-update loop-check loop mine review-ui demo clean-runtime diagram
 
 setup:  ## 依存を入れる（PDF 読み取りの Docling は任意: uv sync --extra pdf）
 	$(UV) sync --quiet
@@ -25,6 +25,9 @@ _gen-schema:
 gen-rules:
 	@if [ ! -d src/invoice_agent/compiler ]; then echo "ルールコンパイラがまだないので生成をとばします"; exit 0; fi; \
 	$(RUN) python -m invoice_agent.compiler
+
+diagram:  ## オントロジーの図と一覧 docs/ontology.md を作り直す（生成物）
+	$(RUN) python scripts/gen_ontology_doc.py
 
 samples:  ## 合成サンプルと評価ケースを作り直す
 	$(RUN) python data/samples/generate.py
