@@ -11,7 +11,7 @@
 | missing_rule | 0 |
 | rules_without_source_text | 12 |
 | rules_not_in_catalog | 12 |
-| rules_without_eval_case | 3 |
+| rules_without_eval_case | 2 |
 
 ## 判断カタログ → ルール → 評価ケース
 
@@ -30,7 +30,7 @@
 | J-011 | tolerance | compare | R-TOL-004 | ルールあり | K03 | 通関業者の通関料は料金契約の単価を上限とする |
 | J-012 | tolerance | compare | R-TOL-008 | ルールあり | K11 | 通関業者の配送料は料金契約の単価を上限とする |
 | J-013 | consistency | compare | R-TOL-006 | ルールあり | K04 | 関税立替金は輸入許可通知書の関税額と一致すること |
-| J-014 | exception | override | R-TOL-001-A | ルールあり | - | A社は燃油サーチャージ変動のため3%まで許容 |
+| J-014 | exception | override | R-TOL-001-A | ルールあり | F13 | A社は燃油サーチャージ変動のため3%まで許容 |
 | J-015 | guideline | guideline | G-003 | 候補（未承認） | - | 保険料が運賃請求に含まれていたら、内訳を確認するのが望ましいです |
 | J-016 | exception | override | R-TOL-001-B | ルールあり | F12 | 架空海運Bは2026年12月1日から運賃の許容差を2%とする |
 
@@ -68,4 +68,3 @@
 
 - R-REQ-002
 - R-REQ-007
-- R-TOL-001-A
