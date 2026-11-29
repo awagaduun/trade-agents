@@ -5,7 +5,7 @@
     <root>.<slot>                  書類の項目（例 invoice.total_amount）
     <root>.<slot>[<concept>].<slot> 費目別の値（例 invoice.charge_totals[ocean_freight].amount）
 
-root は config.ROOTS、slot はオントロジー（ontology/trade.yaml）のスロット、
+root は config.ROOTS（domain.yaml）、slot はオントロジー（domain.yaml の ontology）のスロット、
 concept は vocab/charge_types.skos.ttl の概念のローカル名。
 """
 
@@ -74,13 +74,13 @@ def supplier_index() -> dict[str, str]:
 
 def invoice_classes() -> set[str]:
     sv = ontology()
-    return set(sv.class_descendants("Invoice"))
+    return set(sv.class_descendants(config.TARGET_CLASS))
 
 
 def _slots_of(cls: str) -> set[str]:
     sv = ontology()
     names = {s.name for s in sv.class_induced_slots(cls)}
-    # 抽象クラス Invoice を指定したときは、子クラスのスロットも許す
+    # 判定対象の親クラス（抽象クラス）を指定したときは、子クラスのスロットも許す
     for d in sv.class_descendants(cls):
         names |= {s.name for s in sv.class_induced_slots(d)}
     return names
@@ -93,10 +93,10 @@ def parse_path(raw: str, applies_to: str) -> FieldPath:
     root, slot, concept, sub = m.group("root", "slot", "concept", "sub")
     if root not in config.ROOTS:
         raise PathError(f"{raw!r}: 先頭は {sorted(config.ROOTS)} のどれかにしてください")
-    cls = applies_to if root == "invoice" else config.ROOTS[root][0]
+    cls = applies_to if root == config.TARGET_ROOT else config.ROOTS[root][0]
     if slot is not None:
         if slot not in _slots_of(cls):
-            raise PathError(f"{raw!r}: {cls} にスロット {slot!r} はありません（ontology/trade.yaml）")
+            raise PathError(f"{raw!r}: {cls} にスロット {slot!r} はありません（{config.ONTOLOGY.name}）")
         if concept is not None:
             rng = ontology().induced_slot(slot, cls).range
             if rng != "ChargeAmount":

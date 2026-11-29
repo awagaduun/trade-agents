@@ -74,7 +74,7 @@ def to_graph(obj: dict[str, Any], cls: str, graph: Graph | None = None, subject:
 
 
 def class_hierarchy() -> Graph:
-    """rdfs:subClassOf（sh:targetClass trade:Invoice が子クラスにも効くようにする）。"""
+    """rdfs:subClassOf（判定対象の親クラスへの sh:targetClass が子クラスにも効くようにする）。"""
     g = Graph()
     sv = ontology()
     for name in sorted(sv.all_classes()):

@@ -4,7 +4,7 @@
 ・合成サンプルの体裁に合わせた正規表現での抽出
 ・difflib による名寄せ候補
 ・テンプレートでの説明文
-・決まった言い回しのパターンからのルール候補抽出
+・決まった言い回しのパターンからのルール候補抽出（パターンはサンプル資料の言い回し用。別の業務では何も出さない）
 を行う。精度の評価対象は判定（pySHACL）であり、モックの賢さではない。
 """
 
@@ -15,27 +15,25 @@ import math
 import re
 from typing import Any
 
+from .. import config
 from .base import ExtractedInvoice, ExtractedLine, MappingSuggestion
 
-_KIND = {"運賃請求書": "FreightInvoice", "商業請求書": "CommercialInvoice", "通関業者請求書": "CustomsBrokerInvoice"}
-_HEAD = {
-    "請求番号": "document_number",
-    "請求日": "document_date",
-    "請求元": "supplier_name_raw",
-    "通貨": "currency_raw",
-    "発注番号": "po_number",
-    "B/L番号": "bl_number",
-    "契約番号": "contract_number",
-    "申告番号": "declaration_number",
-    "登録番号": "registration_number",
-    "インコタームズ": "incoterms",
-    "原産国": "country_of_origin",
-    "品目分類": "product_category",
-    "総重量(kg)": "gross_weight",
-    "数量合計": "total_quantity",
-    "合計": "total_amount",
-}
-_NUMERIC = {"gross_weight", "total_quantity", "total_amount"}
+
+def _field_types() -> tuple[set[str], set[str]]:
+    """オントロジーで数値・複数値のスロット名（判定対象の全種類について）。"""
+    from ..compiler.paths import ontology
+
+    sv = ontology()
+    numeric, multi = {"total_amount"}, set()
+    for kind in config.TARGET_KINDS or [config.TARGET_CLASS]:
+        if kind not in sv.all_classes():
+            continue
+        for s in sv.class_induced_slots(kind):
+            if s.range in ("decimal", "float", "integer"):
+                numeric.add(s.name)
+            if s.multivalued and (s.range or "string") not in sv.all_classes():
+                multi.add(s.name)
+    return numeric, multi
 
 
 def _num(s: str) -> float | None:
@@ -51,7 +49,9 @@ class MockLLM:
 
     # 1. 抽出 -----------------------------------------------------------------
     def extract_invoice(self, text: str) -> ExtractedInvoice:
-        data: dict[str, Any] = {"kind": "FreightInvoice", "lines": [], "containers": []}
+        numeric, multi = _field_types()
+        kinds = {label: kind for kind, label in config.TARGET_KINDS.items()}
+        data: dict[str, Any] = {"kind": config.DEFAULT_KIND, "lines": []}
         in_lines = False
         for raw in text.splitlines():
             line = raw.strip()
@@ -73,14 +73,16 @@ class MockLLM:
             key, sep, value = line.partition(":")
             if not sep:
                 continue
-            key, value = key.strip(), value.strip()
-            if key == "種類":
-                data["kind"] = _KIND.get(value, "FreightInvoice")
-            elif key == "コンテナ":
-                data["containers"] = [c.strip() for c in value.split(",") if c.strip()]
-            elif key in _HEAD:
-                field = _HEAD[key]
-                data[field] = _num(value) if field in _NUMERIC else value
+            field = config.LABELS.get(key.strip())
+            value = value.strip()
+            if field is None:
+                continue
+            if field == "kind":
+                data["kind"] = kinds.get(value, config.DEFAULT_KIND)
+            elif field in multi:
+                data[field] = [c.strip() for c in value.split(",") if c.strip()]
+            else:
+                data[field] = _num(value) if field in numeric else value
         return ExtractedInvoice(**data)
 
     # 2. 名寄せ候補 -------------------------------------------------------------

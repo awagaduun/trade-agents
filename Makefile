@@ -3,6 +3,9 @@ SHELL := /bin/bash
 UV ?= uv
 RUN := $(UV) run --quiet
 export PYTHONWARNINGS := ignore::DeprecationWarning
+# オントロジーのファイルは domain.yaml の ontology から取る（例 ontology/trade.yaml → generated/trade.*）
+ONTO := $(shell sed -n 's/^ontology:[[:space:]]*//p' domain.yaml)
+ONAME := $(basename $(notdir $(ONTO)))
 
 .PHONY: requirements setup gen gen-schema _gen-schema gen-rules samples test lint fmt eval eval-update loop-check loop mine review-ui demo clean-runtime
 
@@ -13,13 +16,13 @@ gen: gen-schema gen-rules  ## generated/ を作り直す（手編集禁止）
 
 gen-schema:
 	@mkdir -p generated
-	@if [ ! -f ontology/trade.yaml ]; then echo "ontology/trade.yaml がまだないので生成をとばします"; exit 0; fi; \
+	@if [ ! -f $(ONTO) ]; then echo "$(ONTO) がまだないので生成をとばします"; exit 0; fi; \
 	$(MAKE) --no-print-directory _gen-schema
 
 _gen-schema:
-	$(RUN) gen-owl --no-metadata ontology/trade.yaml > generated/trade.owl.ttl 2>/dev/null
-	$(RUN) gen-shacl --no-metadata ontology/trade.yaml > generated/trade.shacl.ttl 2>/dev/null
-	$(RUN) gen-pydantic --meta None ontology/trade.yaml > generated/trade_pydantic.py 2>/dev/null
+	$(RUN) gen-owl --no-metadata $(ONTO) > generated/$(ONAME).owl.ttl 2>/dev/null
+	$(RUN) gen-shacl --no-metadata $(ONTO) > generated/$(ONAME).shacl.ttl 2>/dev/null
+	$(RUN) gen-pydantic --meta None $(ONTO) > generated/$(ONAME)_pydantic.py 2>/dev/null
 	@if [ -f rules/_schema.yaml ]; then $(RUN) gen-pydantic --meta None rules/_schema.yaml > generated/rules_pydantic.py 2>/dev/null; fi
 
 gen-rules:

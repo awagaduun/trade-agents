@@ -1,4 +1,4 @@
-"""match: 発注・B/L・契約・輸入申告を KG（Oxigraph）から探し、検証用の RDF グラフを作る。"""
+"""match: 照合相手の書類（domain.yaml の references）を KG（Oxigraph）から探し、検証用の RDF グラフを作る。"""
 
 from __future__ import annotations
 
@@ -11,13 +11,6 @@ from ... import config
 from ...kg.rdf import class_hierarchy, expand, to_graph
 from ..deps import AgentDeps
 from ..state import InvoiceState
-
-_LOOKUP = {
-    "po": ("PurchaseOrder", "po_number"),
-    "bl": ("BillOfLading", "bl_number"),
-    "contract": ("Contract", "contract_number"),
-    "declaration": ("ImportDeclaration", "declaration_number"),
-}
 
 
 def charge_totals(lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -34,11 +27,11 @@ def match(state: InvoiceState, deps: AgentDeps) -> dict[str, Any]:
     inv["charge_totals"] = charge_totals(inv.get("lines") or [])
     matched: dict[str, str | None] = {}
     g = Graph()
-    for root, (cls, number_slot) in _LOOKUP.items():
-        iri = deps.store.find(cls, inv.get(number_slot))
+    for root, ref in config.REFERENCES.items():
+        iri = deps.store.find(ref["class"], inv.get(ref["key"]))
         matched[root] = str(iri) if iri else None
         if iri:
-            inv[config.ROOTS[root][1]] = str(iri)
+            inv[ref["link"]] = str(iri)
             g += deps.store.describe(iri)
     to_graph(inv, kind, g, expand(inv["id"]))
     g += class_hierarchy()

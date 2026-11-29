@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Protocol
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ExtractedLine(BaseModel):
@@ -23,26 +23,48 @@ class ExtractedLine(BaseModel):
 
 
 class ExtractedInvoice(BaseModel):
-    """請求書から読み取った値。正規化前（表記のまま）で返す。"""
+    """判定対象の書類から読み取った値。正規化前（表記のまま）で返す。
 
-    kind: str = Field(description="FreightInvoice / CommercialInvoice / CustomsBrokerInvoice のどれか")
+    共通の項目だけを宣言し、業務ごとの項目（照合番号など）はオントロジーのスロット名で追加の項目として持つ。
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    kind: str = Field(description="書類の種類（domain.yaml の target.kinds のどれか）")
     document_number: str | None = None
     document_date: str | None = Field(default=None, description="YYYY-MM-DD")
     supplier_name_raw: str | None = None
     currency_raw: str | None = None
-    po_number: str | None = None
-    bl_number: str | None = None
-    contract_number: str | None = None
-    declaration_number: str | None = None
-    registration_number: str | None = None
-    incoterms: str | None = None
-    country_of_origin: str | None = None
-    product_category: str | None = None
-    containers: list[str] = Field(default_factory=list)
-    gross_weight: float | None = None
-    total_quantity: float | None = None
     total_amount: float | None = None
     lines: list[ExtractedLine] = Field(default_factory=list)
+
+
+def extraction_model() -> type[ExtractedInvoice]:
+    """業務ごとの項目（オントロジーのスロット）を足した抽出用のモデル。実 LLM の構造化出力に使う。"""
+    from pydantic import create_model
+
+    from .. import config
+    from ..compiler.paths import ontology
+
+    sv = ontology()
+    skip = {"id", "supplier", "currency", "lines", "charge_totals", "unmapped", *ExtractedInvoice.model_fields}
+    skip |= {ref["link"] for ref in config.REFERENCES.values()}
+    fields: dict[str, Any] = {}
+    for kind in config.TARGET_KINDS or [config.TARGET_CLASS]:
+        if kind not in sv.all_classes():
+            continue
+        for s in sv.class_induced_slots(kind):
+            rng = s.range or "string"
+            if s.name in skip or s.name in fields or rng in sv.all_classes():
+                continue
+            if s.multivalued:
+                typ: Any = list[str]
+                default: Any = Field(default_factory=list, description=s.description or s.name)
+            else:
+                typ = float | None if rng in ("decimal", "float", "integer") else str | None
+                default = Field(default=None, description=s.description or s.name)
+            fields[s.name] = (typ, default)
+    return create_model("DomainExtraction", __base__=ExtractedInvoice, **fields)
 
 
 class MappingSuggestion(BaseModel):

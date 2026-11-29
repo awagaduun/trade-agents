@@ -12,7 +12,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, Field
 
-from .base import ExtractedInvoice, MappingSuggestion
+from .base import ExtractedInvoice, MappingSuggestion, extraction_model
 
 DEFAULT_MODEL = "claude-opus-5-5"
 
@@ -38,19 +38,32 @@ class _ReviewList(BaseModel):
     candidates: list[_ReviewCandidate]
 
 
-_RULE_GUIDE = """ルールの書き方（YAML、1件）:
-- 判定ルール: name, applies_to（FreightInvoice / CommercialInvoice / CustomsBrokerInvoice / Invoice）,
+def _rule_guide() -> str:
+    """ルールの書き方の説明。書類の種類と root は domain.yaml から入れる。"""
+    from .. import config
+
+    classes = " / ".join([*config.TARGET_KINDS, config.TARGET_CLASS])
+    roots = " / ".join(config.ROOTS)
+    refs = " / ".join(config.REFERENCES)
+    return f"""ルールの書き方（YAML、1件）:
+- 判定ルール: name, applies_to（{classes}）,
   scope（supplier, product_category, valid_from, valid_to。任意）, check, on_violation（hold_for_review か warn）
 - check はこの4種類のどれか1つだけ:
-  compare: {compare: <項目>, with: <項目>, tolerance_pct: 数値, tolerance_abs: 数値, direction: both|over|under}
-  required: {required: [<項目>, ...]}  （書類そのものの存在は po / bl / contract / declaration）
-  derive: {derive: {when: [<条件>...], then: <条件>}}  条件 = {field, op(eq|ne|in|not_in|gt|gte|lt|lte|exists|not_exists), value | values | value_from}
-  match_count: {match_count: {left: <項目>, right: <項目>}}
+  compare: {{compare: <項目>, with: <項目>, tolerance_pct: 数値, tolerance_abs: 数値, direction: both|over|under}}
+  required: {{required: [<項目>, ...]}}  （書類そのものの存在は {refs}）
+  derive: {{derive: {{when: [<条件>...], then: <条件>}}}}  条件 = {{field, op(eq|ne|in|not_in|gt|gte|lt|lte|exists|not_exists), value | values | value_from}}
+  match_count: {{match_count: {{left: <項目>, right: <項目>}}}}
 - 既存ルールの一部だけを変えるときは overrides: <既存ルールID> と、変える項目（scope, check の一部）だけを書く
 - 文章でしか書けない目安は _type: guideline とし name, applies_to, text, when を書く
-- 項目は <root>.<slot> または <root>.<slot>[<費目>].amount の形。root は invoice / po / bl / contract / declaration
+- 項目は <root>.<slot> または <root>.<slot>[<費目>].amount の形。root は {roots}
 - 4種類で表せない内容は無理にルールにせず、出力しない
 """
+
+
+def _kinds() -> str:
+    from .. import config
+
+    return "、".join(f"{k}（{label}）" for k, label in config.TARGET_KINDS.items())
 
 
 class AnthropicLLM:
@@ -89,16 +102,17 @@ class AnthropicLLM:
 
     def extract_invoice(self, text: str) -> ExtractedInvoice:
         return self._parse(
-            "あなたは貿易書類の読み取り担当です。請求書の記載を表記のまま抜き出します。"
-            "記載のない項目は null にし、推測で埋めないでください。金額と数量は数値にします。",
-            f"次の請求書から項目を抜き出してください。\n\n{text}",
-            ExtractedInvoice,
+            "あなたは業務書類の読み取り担当です。書類の記載を表記のまま抜き出します。"
+            "記載のない項目は null にし、推測で埋めないでください。金額と数量は数値にします。"
+            f"kind は次のどれかです: {_kinds()}",
+            f"次の書類から項目を抜き出してください。\n\n{text}",
+            extraction_model(),
         )
 
     def suggest_mapping(self, term: str, vocabulary: str, candidates: list[tuple[str, str]]) -> MappingSuggestion:
         listing = "\n".join(f"- {iri}: {label}" for iri, label in candidates)
         return self._parse(
-            "あなたは貿易実務の用語に詳しい担当者です。請求書の表記が、辞書のどの概念に当たるかの候補を出します。"
+            "あなたはこの業務の用語に詳しい担当者です。書類の表記が、辞書のどの概念に当たるかの候補を出します。"
             "自信がなければ candidate を null にしてください。最終的な対応付けは人が確認します。",
             f"辞書: {vocabulary}\n表記: {term}\n\n辞書の概念と表記:\n{listing}",
             MappingSuggestion,
@@ -109,14 +123,14 @@ class AnthropicLLM:
             "あなたは経理担当者向けに照合結果を説明します。判定は既に決まっており、変えてはいけません。"
             "違反ごとにルールIDと出典（文書名・ページ、または会議と発言）を必ず書き、"
             "ガイドラインに該当するものは「推奨」として書きます。箇条書きで簡潔に。",
-            "請求書:\n" + json.dumps(invoice, ensure_ascii=False, default=str)
+            "書類:\n" + json.dumps(invoice, ensure_ascii=False, default=str)
             + "\n\n照合結果:\n" + json.dumps(findings, ensure_ascii=False, default=str),
         )
 
     def mine_rules(self, text: str, source: dict[str, Any], context: dict[str, Any]) -> list[dict[str, Any]]:
         existing = json.dumps(context.get("rules", {}), ensure_ascii=False)
         res: _MinedList = self._parse(
-            "あなたは社内規程と会議録から、請求書照合のルール候補を抜き出します。" + _RULE_GUIDE
+            "あなたは社内規程と会議録から、書類照合のルール候補を抜き出します。" + _rule_guide()
             + "\n費目名は辞書の概念のローカル名（例 ocean_freight）で書きます。"
             + "\n取引先は辞書の表記で書きます: " + ", ".join(context.get("supplier_labels", [])[:50])
             + "\n費目: " + ", ".join(sorted(set(context.get("charge_labels", {}).values()))),
@@ -139,7 +153,7 @@ class AnthropicLLM:
     def rule_from_review(self, review: dict[str, Any], context: dict[str, Any]) -> list[dict[str, Any]]:
         res: _ReviewList = self._parse(
             "あなたは確認キューで人が下した判断から、次回以降に同じ判断を自動化するためのルール候補を作ります。"
-            + _RULE_GUIDE + "\n人が承認した違反は、既存ルールを overrides で狭く上書きする形にしてください。"
+            + _rule_guide() + "\n人が承認した違反は、既存ルールを overrides で狭く上書きする形にしてください。"
             "辞書にない費目を人が対応付けたときは kind=vocab を返します。候補がなければ空のリストを返します。",
             "人の判断:\n" + json.dumps(review, ensure_ascii=False, default=str)
             + "\n\n既存ルール:\n" + json.dumps(context.get("rules", {}), ensure_ascii=False),

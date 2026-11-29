@@ -10,20 +10,33 @@ from typing import Any
 
 from pydantic import ValidationError
 
+from ... import config
+from ...compiler.paths import ontology
 from ..deps import AgentDeps
 from ..state import InvoiceState
 
-_COPY = [
-    "document_number", "document_date", "po_number", "bl_number", "contract_number", "declaration_number",
-    "registration_number", "incoterms", "country_of_origin", "product_category", "containers",
-    "gross_weight", "total_quantity", "total_amount",
-]
-_BY_KIND = {
-    "FreightInvoice": {"containers", "gross_weight"},
-    "CommercialInvoice": {"incoterms", "country_of_origin", "product_category"},
-    "CustomsBrokerInvoice": {"declaration_number"},
-}
-_ALL_SPECIFIC = set().union(*_BY_KIND.values())
+# エンジンが自分で埋めるスロット（抽出結果からはコピーしない）
+_ENGINE_SLOTS = {"id", "supplier", "supplier_name_raw", "currency", "lines", "charge_totals", "unmapped"}
+
+
+def _copy_slots(kind: str) -> dict[str, tuple[str, bool]]:
+    """種類 kind のクラスのスロットのうち、抽出結果からそのまま写すもの → (range, multivalued)。"""
+    sv = ontology()
+    links = {ref["link"] for ref in config.REFERENCES.values()}
+    if kind not in sv.all_classes():
+        return {}
+    return {
+        s.name: (s.range or "string", bool(s.multivalued))
+        for s in sv.class_induced_slots(kind)
+        if s.name not in _ENGINE_SLOTS and s.name not in links
+    }
+
+
+def _enum_value(value: object, enum_name: str) -> object:
+    """列挙型の値は大文字小文字と前後の空白の違いを吸収する（例 'fob ' → 'FOB'）。"""
+    allowed = list(ontology().get_enum(enum_name).permissible_values or {})
+    key = str(value).strip().upper()
+    return next((a for a in allowed if a.upper() == key), str(value).strip())
 
 
 def _unmapped(deps: AgentDeps, field: str, term: str) -> dict[str, Any]:
@@ -34,17 +47,15 @@ def _unmapped(deps: AgentDeps, field: str, term: str) -> dict[str, Any]:
 
 def normalize(state: InvoiceState, deps: AgentDeps) -> dict[str, Any]:
     ex = state.get("extracted") or {}
-    kind = ex.get("kind") or "FreightInvoice"
+    kind = ex.get("kind") or config.DEFAULT_KIND
     unmapped: list[dict[str, Any]] = []
     inv: dict[str, Any] = {"kind": kind}
-    for k in _COPY:
-        if k in _ALL_SPECIFIC and k not in _BY_KIND.get(kind, set()):
-            continue
+    enums = set(ontology().all_enums())
+    for k, (rng, _multi) in _copy_slots(kind).items():
         v = ex.get(k)
-        if v not in (None, "", []):
-            inv[k] = v
-    if "incoterms" in inv:
-        inv["incoterms"] = str(inv["incoterms"]).upper().strip()
+        if v in (None, "", []):
+            continue
+        inv[k] = _enum_value(v, rng) if rng in enums else v
 
     raw_sup = ex.get("supplier_name_raw")
     if raw_sup:
@@ -84,7 +95,7 @@ def normalize(state: InvoiceState, deps: AgentDeps) -> dict[str, Any]:
     errors: list[str] = []
     model = getattr(deps.models, kind, None)
     if model is None:
-        errors.append(f"未知の請求書種別: {kind}")
+        errors.append(f"未知の書類の種類: {kind}")
     else:
         try:
             model(**{k: v for k, v in inv.items() if k != "kind"})

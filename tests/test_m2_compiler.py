@@ -48,7 +48,7 @@ BASE = {
     ({"check": {"compare": "invoice.no_such_slot", "with": "po.total_amount"}}, "no_such_slot"),
     ({"check": {"compare": "invoice.total_amount", "with": "po.total_amount", "required": ["po"]}}, "1つだけ"),
     ({"scope": {"supplier": "存在しない会社"}}, "parties"),
-    ({"applies_to": "PurchaseOrder"}, "請求書クラス"),
+    ({"applies_to": "PurchaseOrder"}, "判定対象のクラス"),
     ({"check": {"compare": "invoice.charge_totals[no_such_charge].amount", "with": "po.total_amount"}}, "費目"),
     ({"overrides": "R-NONE-001", "name": None}, "overrides"),
 ])

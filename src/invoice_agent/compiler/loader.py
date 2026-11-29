@@ -181,7 +181,7 @@ def load_guidelines(path: Path) -> list[Guideline]:
         if errs:
             raise RuleError(f"{path.name} {gid}: スキーマ違反: {errs}")
         _check_source(gid, raw["source"], path.name)
-        applies_to = raw.get("applies_to") or "Invoice"
+        applies_to = raw.get("applies_to") or config.TARGET_CLASS
         g = Guideline(
             id=gid,
             name=raw.get("name", gid),
@@ -236,7 +236,7 @@ def load_ruleset(rules_dir: Path | None = None) -> CompiledRuleSet:
             if not raw.get(key):
                 raise RuleError(f"{fname} {rid}: {key} は必須です（overrides のないルール）")
         if raw["applies_to"] not in inv_classes:
-            raise RuleError(f"{fname} {rid}: applies_to {raw['applies_to']!r} は請求書クラスではありません: {sorted(inv_classes)}")
+            raise RuleError(f"{fname} {rid}: applies_to {raw['applies_to']!r} は判定対象のクラスではありません: {sorted(inv_classes)}")
         try:
             kind = _kind_of(raw["check"])
         except RuleError as e:
