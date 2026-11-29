@@ -1,0 +1,103 @@
+# adopt-5 ルールの下書き。判断カタログの文言と rules/_schema.yaml から書いた（id と source は自動で付く）
+- catalog: J-001
+  rule:
+    name: 請求書の基本項目
+    applies_to: Invoice
+    check: {required: [invoice.document_number, invoice.document_date, invoice.supplier, invoice.currency, invoice.total_amount]}
+    on_violation: hold_for_review
+- catalog: J-002
+  rule:
+    name: 請求通貨は発注通貨と一致
+    applies_to: Invoice
+    check:
+      derive:
+        when: [{field: po.currency, op: exists}]
+        then: {field: invoice.currency, op: eq, value_from: po.currency}
+    on_violation: hold_for_review
+- catalog: J-003
+  rule:
+    name: 国内事業者の請求書は登録番号が必要
+    applies_to: CustomsBrokerInvoice
+    check: {required: [invoice.registration_number]}
+    on_violation: hold_for_review
+- catalog: J-004
+  rule:
+    _type: guideline
+    name: 雑費の内訳確認
+    applies_to: Invoice
+    text: 雑費名目の請求は内訳を確認するのが望ましい。
+    when: [{field: "invoice.charge_totals[misc].amount", op: exists}]
+- catalog: J-005
+  rule:
+    name: 運賃請求の金額許容差
+    applies_to: FreightInvoice
+    check: {compare: invoice.total_amount, with: po.total_amount, tolerance_pct: 1.0}
+    on_violation: hold_for_review
+- catalog: J-006
+  rule:
+    name: 運賃請求の重量とB/L重量の許容差
+    applies_to: FreightInvoice
+    check: {compare: invoice.gross_weight, with: bl.gross_weight, tolerance_pct: 2.0}
+    on_violation: hold_for_review
+- catalog: J-007
+  rule:
+    name: THCは契約単価を超えない
+    applies_to: FreightInvoice
+    check: {compare: "invoice.charge_totals[thc].amount", with: "contract.rates[thc].amount", tolerance_abs: 0, direction: over}
+    on_violation: hold_for_review
+- catalog: J-008
+  rule:
+    name: 商業請求書の金額許容差
+    applies_to: CommercialInvoice
+    check: {compare: invoice.total_amount, with: po.total_amount, tolerance_pct: 0.5}
+    on_violation: hold_for_review
+- catalog: J-009
+  rule:
+    name: 商業請求書の数量とB/L数量の一致
+    applies_to: CommercialInvoice
+    check: {compare: invoice.total_quantity, with: bl.total_quantity, tolerance_abs: 0}
+    on_violation: hold_for_review
+- catalog: J-010
+  rule:
+    name: CIF・CFR条件では海上運賃は売主負担
+    applies_to: FreightInvoice
+    check:
+      derive:
+        when: [{field: contract.incoterms, op: in, values: [CFR, CIF]}]
+        then: {field: "invoice.charge_totals[ocean_freight].amount", op: not_exists}
+    on_violation: hold_for_review
+- catalog: J-011
+  rule:
+    name: 通関料は契約単価を超えない
+    applies_to: CustomsBrokerInvoice
+    check: {compare: "invoice.charge_totals[customs_clearance_fee].amount", with: "contract.rates[customs_clearance_fee].amount", tolerance_abs: 0, direction: over}
+    on_violation: hold_for_review
+- catalog: J-012
+  rule:
+    name: 配送料は契約単価を超えない
+    applies_to: CustomsBrokerInvoice
+    check: {compare: "invoice.charge_totals[delivery_fee].amount", with: "contract.rates[delivery_fee].amount", tolerance_abs: 0, direction: over}
+    on_violation: hold_for_review
+- catalog: J-013
+  rule:
+    name: 関税立替金は輸入申告の関税額と一致
+    applies_to: CustomsBrokerInvoice
+    check: {compare: "invoice.charge_totals[duty_advance].amount", with: declaration.duty_amount, tolerance_abs: 0}
+    on_violation: hold_for_review
+- catalog: J-014
+  rule:
+    overrides: R-TOL-001
+    scope: {supplier: 架空海運A, valid_from: "2026-10-15"}
+    check: {tolerance_pct: 3.0}
+- catalog: J-015
+  rule:
+    _type: guideline
+    name: 保険料の確認
+    applies_to: FreightInvoice
+    text: 保険料が運賃請求に含まれていたら、内訳を確認するのが望ましい。
+    when: [{field: "invoice.charge_totals[insurance].amount", op: exists}]
+- catalog: J-016
+  rule:
+    overrides: R-TOL-001
+    scope: {supplier: 架空海運B, valid_from: "2026-12-01"}
+    check: {tolerance_pct: 2.0}

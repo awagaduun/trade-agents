@@ -1,0 +1,9 @@
+id: F13
+description: A社・2026-10-15以降。金額差3.5%は上書きルールR-TOL-001-A（3%）も超過（合成）
+input: data/samples/invoices/F13.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-001-A
+  guidelines: []
+  unmapped: []
