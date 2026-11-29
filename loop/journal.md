@@ -107,3 +107,9 @@
 - 判断 16件（required 2、consistency 3、tolerance 6、derivation 1、exception 2、guideline 2）。会議の進行や「来週確認します」は判断でないので除いた
 - check-catalog: 問題 0件（16件すべての引用が原文の該当ページにそのまま存在）
 - あいまいな点 4件を scope.yaml の open_questions に移した（J-003 国内事業者の範囲、J-010「等」の範囲、J-014 適用開始日、J-016 合意の成否）
+
+## 2026-11-29 adopt-3 sample-trade（枠の設計）
+- カバレッジ: 16/16（compare 8、required 2、derive 2、override 2、guideline 2、表せない 0）。語彙の不足なし
+- オントロジー変更案 1件: 「国内事業者」を表す項目がない（J-003。R-REQ-005 は通関業者請求書に絞って代用）。adoption/sample-trade/frame.md に差分案
+- trace: 既存ルール 21件のうち 12件は出典の引用が今回の資料（支払規程_v3.txt・定例2本）に見つからない。G-001 の会議録は資料にない
+- ゲート: 人の回答待ち（frame.md「人に決めてほしいこと」4件）。サンプルなのでオントロジーは変えずに次へ進めた
