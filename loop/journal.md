@@ -119,3 +119,10 @@
 - F13 を追加（A社・2026-11-18・金額差3.5% → R-TOL-001-A 違反。合成、generate.py に追記して make samples）
 - 評価: cases 33 → 34、一致率 1.000 のまま（ベースライン更新）
 - ゲート: ルール化する判断（compare/required/derive/override）すべてに違反ケースあり。J-015（G-003、未承認の目安）は対象外
+
+## 2026-11-29 adopt-5 sample-trade（ルールの下書き）
+- 判断カタログ16件すべてについて、既存ルールを見ずにカタログとスキーマから下書きを書いた（adoption/sample-trade/rule_drafts.yaml）
+- draft-rules: duplicate 15、new 1、invalid 0。既存ルールの再現率 15/16 = 94%
+- new の J-010: 規程の文言どおり「CIF・CFR」に限定して書いたため、R-INC-001（CPT・CIP・DAP・DPU・DDP も含む）と不一致。どちらが正しいかは人の判断（frame.md の3番）なので候補は書き出していない
+- 未処理の候補: G-003（保険料の確認、以前からの候補）。承認は人が行う
+- src/ の差分ゼロ（verify_no_code_change.sh 55ced93）。評価は変化なし（34件、一致率 1.000）
