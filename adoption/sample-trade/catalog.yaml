@@ -1,0 +1,132 @@
+# adopt-2 判断カタログ（資料の判断の記述を1文1件。解釈は足さない）
+- id: J-001
+  source: {doc: 支払規程_v3.pdf, page: 8}
+  quote: 請求書には請求番号、日付、請求元、通貨、合計金額の記載を要する
+  kind: required
+  strength: must
+  applies_to: Invoice
+  concepts: [請求番号, 日付, 請求元, 通貨, 合計金額]
+- id: J-002
+  source: {doc: 支払規程_v3.pdf, page: 9}
+  quote: 請求通貨は発注時の通貨と一致すること
+  kind: consistency
+  strength: must
+  applies_to: Invoice
+  concepts: [請求通貨, 発注, 通貨]
+- id: J-003
+  source: {doc: 支払規程_v3.pdf, page: 9}
+  quote: 国内事業者からの請求書は適格請求書発行事業者の登録番号を確認する
+  kind: required
+  strength: must
+  applies_to: 国内事業者の請求書
+  concepts: [国内事業者, 適格請求書発行事業者, 登録番号]
+  ambiguity: 「国内事業者」に当たる請求元の範囲（通関業者だけか、国内の運送会社も含むか）。「確認する」が記載の必須か、番号の有効性確認までか
+- id: J-004
+  source: {doc: 支払規程_v3.pdf, page: 10}
+  quote: 雑費名目の請求は内訳の確認が望ましい
+  kind: guideline
+  strength: should
+  applies_to: Invoice
+  concepts: [雑費, 内訳]
+- id: J-005
+  source: {doc: 支払規程_v3.pdf, page: 12}
+  quote: 運賃は発注額の±1%以内とする
+  kind: tolerance
+  strength: must
+  applies_to: FreightInvoice
+  concepts: [運賃, 発注額]
+  values: {tolerance_pct: 1.0}
+- id: J-006
+  source: {doc: 支払規程_v3.pdf, page: 12}
+  quote: 請求重量は船荷証券の総重量の±2%以内とする
+  kind: tolerance
+  strength: must
+  applies_to: FreightInvoice
+  concepts: [請求重量, 船荷証券, 総重量]
+  values: {tolerance_pct: 2.0}
+- id: J-007
+  source: {doc: 支払規程_v3.pdf, page: 12}
+  quote: THCは料金契約の単価を上限とする
+  kind: tolerance
+  strength: must
+  applies_to: FreightInvoice
+  concepts: [THC, 料金契約, 単価]
+  values: {tolerance_abs: 0, direction: over}
+- id: J-008
+  source: {doc: 支払規程_v3.pdf, page: 13}
+  quote: 商品代金は発注額の±0.5%以内とする
+  kind: tolerance
+  strength: must
+  applies_to: CommercialInvoice
+  concepts: [商品代金, 発注額]
+  values: {tolerance_pct: 0.5}
+- id: J-009
+  source: {doc: 支払規程_v3.pdf, page: 13}
+  quote: 請求数量は船荷証券の数量と一致すること
+  kind: consistency
+  strength: must
+  applies_to: CommercialInvoice
+  concepts: [請求数量, 船荷証券, 数量]
+  values: {tolerance_abs: 0}
+- id: J-010
+  source: {doc: 支払規程_v3.pdf, page: 14}
+  quote: CIF・CFR等の条件では海上運賃は売主負担のため、買主宛の運賃請求は支払わない
+  kind: derivation
+  strength: must
+  applies_to: FreightInvoice
+  concepts: [貿易条件, CIF, CFR, 海上運賃, 売主負担]
+  values: {incoterms: [CIF, CFR]}
+  ambiguity: 「等」に含まれる条件の範囲（CPT・CIP・DAP・DPU・DDP も含めるか）
+- id: J-011
+  source: {doc: 支払規程_v3.pdf, page: 15}
+  quote: 通関業者の通関料は料金契約の単価を上限とする
+  kind: tolerance
+  strength: must
+  applies_to: CustomsBrokerInvoice
+  concepts: [通関料, 料金契約, 単価]
+  values: {tolerance_abs: 0, direction: over}
+- id: J-012
+  source: {doc: 支払規程_v3.pdf, page: 15}
+  quote: 通関業者の配送料は料金契約の単価を上限とする
+  kind: tolerance
+  strength: must
+  applies_to: CustomsBrokerInvoice
+  concepts: [配送料, 料金契約, 単価]
+  values: {tolerance_abs: 0, direction: over}
+- id: J-013
+  source: {doc: 支払規程_v3.pdf, page: 15}
+  quote: 関税立替金は輸入許可通知書の関税額と一致すること
+  kind: consistency
+  strength: must
+  applies_to: CustomsBrokerInvoice
+  concepts: [関税立替金, 輸入許可通知書, 関税額]
+  values: {tolerance_abs: 0}
+- id: J-014
+  source: {meeting: 2026-10-15 定例, speaker: 佐藤（物流）}
+  quote: A社は燃油サーチャージ変動のため3%まで許容
+  kind: exception
+  strength: must
+  applies_to: FreightInvoice
+  concepts: [架空海運A, 燃油サーチャージ, 許容差]
+  values: {tolerance_pct: 3.0}
+  scope: {supplier: 架空海運A}
+  exception_of: J-005
+  ambiguity: 適用開始日が発言にない（会議日 2026-10-15 からと読むか）。購買 鈴木の「はい」で合意とみなしてよいか
+- id: J-015
+  source: {meeting: 2026-10-15 定例, speaker: 佐藤（物流）}
+  quote: 保険料が運賃請求に含まれていたら、内訳を確認するのが望ましいです
+  kind: guideline
+  strength: should
+  applies_to: FreightInvoice
+  concepts: [保険料, 運賃請求, 内訳]
+- id: J-016
+  source: {meeting: 2026-11-20 定例, speaker: 佐藤（物流）}
+  quote: 架空海運Bは2026年12月1日から運賃の許容差を2%とする
+  kind: exception
+  strength: must
+  applies_to: FreightInvoice
+  concepts: [架空海運B, 運賃, 許容差]
+  values: {tolerance_pct: 2.0}
+  scope: {supplier: 架空海運B, valid_from: 2026-12-01}
+  exception_of: J-005
+  ambiguity: 経理 田中の「システム側の対応は来週確認します」は承認か保留か
