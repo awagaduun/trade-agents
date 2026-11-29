@@ -14,9 +14,11 @@
 - [ ] N-4 明細単位の照合（発注明細と請求明細の単価）。今は合計と費目別合計だけ
 - [ ] N-6 評価ケースの期待値に「まだ無いルールの ID」を書く運用をやめるか決める（候補の採番が変わるとケースを直すことになる。ルールの name で照合する案など）→ 人の判断
 - [ ] N-7 test_m3_agent の learn テストは「B社・2026-07 に R-TOL-001 が効く」前提。tmp_rules に切り替えて本物の rules/ から切り離す
+- [ ] A-1 導入スキル（adopt-1〜5）をサンプル資料に当てはめ、既存ルールの再現率と根拠の確認できないルールを出す
 - [ ] N-5 日次レポートを `loop/report_template.md` から自動で下書きするスクリプト
 
 ## 完了
+- [x] 導入スキル adopt / adopt-1〜6 と scripts/adopt/adopt_tools.py
 - [x] M5-2 新パターン「架空海運B 2026-12-01 以降は2%まで許容」：評価ケース F11（許容内）と F12（超過）を足す → 会議録から出た上書き候補を承認するだけで一致させる（R-TOL-001-B を承認）
 - [x] M5-1 新パターン「通関業者の配送料が契約単価を超過」：評価ケース K11 を足す → 規程から出た候補（配送料の上限）を承認するだけで一致させる。src/ の差分ゼロ（R-TOL-008 を承認）
 - [x] M1-1 `ontology/trade.yaml`（Invoice 3種、PurchaseOrder、BillOfLading、Contract、ImportDeclaration、ChargeAmount、Currency、Incoterms）と `make gen`（OWL / SHACL / Pydantic）（bootstrap コミット）
