@@ -1,0 +1,15 @@
+# 文章でしか書けない判断の目安。LLM が説明文で参照する。判定（合否）には使わない。
+# when に当てはまる請求書は「推奨」付きで人の確認に回る。
+- id: G-001
+  name: 滞船料の確認
+  applies_to: FreightInvoice
+  text: 滞船料（デマレージ）は発生経緯が当社起因か船社起因かで負担が変わる。通関遅延などの記録を確認してから承認する。
+  when: [ { field: "invoice.charge_totals[demurrage].amount", op: exists } ]
+  source: { meeting: "2026-09-10 経理・物流合同会議", quote: "デマレージは原因を確認してから払うこと。機械的に払わない" }
+
+- id: G-002
+  name: 雑費の内訳確認
+  applies_to: Invoice
+  text: 雑費は内訳が不明確になりやすい。金額の大小にかかわらず請求元に内訳を確認するのが望ましい。
+  when: [ { field: "invoice.charge_totals[misc].amount", op: exists } ]
+  source: { doc: "支払規程_v3.pdf", page: 10, quote: "雑費名目の請求は内訳の確認が望ましい" }

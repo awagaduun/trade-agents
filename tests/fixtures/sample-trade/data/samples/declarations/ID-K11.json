@@ -1,0 +1,9 @@
+{
+  "bl_number": "BL-K11",
+  "consumption_tax_amount": 0,
+  "currency": "JPY",
+  "document_date": "2026-11-10",
+  "document_number": "ID-K11",
+  "duty_amount": 40000,
+  "id": "doc:declaration/ID-K11"
+}

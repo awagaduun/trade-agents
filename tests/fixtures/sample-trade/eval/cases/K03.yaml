@@ -1,0 +1,9 @@
+id: K03
+description: 通関料 15,000 が契約単価 11,800 を超過
+input: data/samples/invoices/K03.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-004
+  guidelines: []
+  unmapped: []

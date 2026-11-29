@@ -1,0 +1,9 @@
+id: C07
+description: 請求書の貿易条件CIFが契約（FOB）と不一致
+input: data/samples/invoices/C07.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-INC-003
+  guidelines: []
+  unmapped: []

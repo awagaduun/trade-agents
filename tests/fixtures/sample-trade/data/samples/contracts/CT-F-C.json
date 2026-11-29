@@ -1,0 +1,14 @@
+{
+  "currency": "USD",
+  "document_date": "2026-04-01",
+  "document_number": "CT-F-C",
+  "id": "doc:contract/CT-F-C",
+  "incoterms": "FOB",
+  "rates": [
+    {
+      "amount": 300,
+      "charge_type": "charge:thc"
+    }
+  ],
+  "supplier": "party:forwarder_c"
+}

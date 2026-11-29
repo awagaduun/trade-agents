@@ -1,0 +1,190 @@
+id: https://example.org/trade
+name: trade
+title: 貿易請求書照合オントロジー（サンプル）
+description: >-
+  請求書・発注・B/L・契約・輸入申告を表すスキーマ。
+  generated/ 配下の OWL / SHACL / Pydantic はこのファイルから生成する（手編集禁止）。
+  ルールYAMLの項目名（invoice.total_amount など）はこのスキーマのスロット名を参照する。
+license: MIT
+version: 0.1.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  trade: https://example.org/trade#
+  charge: https://example.org/vocab/charge#
+  party: https://example.org/vocab/party#
+  skos: http://www.w3.org/2004/02/skos/core#
+  xsd: http://www.w3.org/2001/XMLSchema#
+default_prefix: trade
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  Document:
+    abstract: true
+    description: 取引書類の共通部分
+    slots: [id, document_number, document_date, currency, total_amount]
+
+  Invoice:
+    is_a: Document
+    abstract: true
+    description: 請求書（3種類の親クラス）
+    slots:
+      - supplier
+      - supplier_name_raw
+      - po_number
+      - bl_number
+      - contract_number
+      - registration_number
+      - lines
+      - charge_totals
+      - total_quantity
+      - matched_po
+      - matched_bl
+      - matched_contract
+      - matched_declaration
+    slot_usage:
+      document_number:
+        description: 請求書番号
+
+  FreightInvoice:
+    is_a: Invoice
+    description: 運賃請求書（船会社・フォワーダー）
+    slots: [containers, gross_weight]
+
+  CommercialInvoice:
+    is_a: Invoice
+    description: 商業請求書（輸出者）
+    slots: [incoterms, country_of_origin, product_category]
+
+  CustomsBrokerInvoice:
+    is_a: Invoice
+    description: 通関業者請求書
+    slots: [declaration_number]
+
+  InvoiceLine:
+    description: 請求明細
+    slots: [charge_type, label_raw, quantity, unit_price, amount, unmapped]
+
+  ChargeAmount:
+    description: 費目ごとの合計（請求書の charge_totals、契約の rates で使う）
+    slots: [charge_type, amount]
+
+  PurchaseOrder:
+    is_a: Document
+    description: 発注
+    slots: [supplier, total_quantity, contract_number]
+
+  BillOfLading:
+    is_a: Document
+    description: 船荷証券
+    slots: [containers, gross_weight, total_quantity]
+
+  Contract:
+    is_a: Document
+    description: 取引契約・料金契約
+    slots: [supplier, incoterms, rates]
+
+  ImportDeclaration:
+    is_a: Document
+    description: 輸入申告（輸入許可通知書）
+    slots: [bl_number, duty_amount, consumption_tax_amount]
+
+  Supplier:
+    description: 取引先（SKOS の party 概念と対応）
+    slots: [id, name]
+
+slots:
+  id:
+    identifier: true
+    range: uriorcurie
+  document_number:
+    description: 書類番号
+  document_date:
+    range: date
+  currency:
+    range: Currency
+  total_amount:
+    range: decimal
+  supplier:
+    range: uriorcurie
+    description: 正規化後の取引先（party:xxx）
+  supplier_name_raw:
+    description: 請求書に書かれた取引先名（正規化前）
+  name:
+  po_number:
+  bl_number:
+  contract_number:
+  declaration_number:
+  registration_number:
+    description: 適格請求書発行事業者登録番号
+  incoterms:
+    range: Incoterms
+  country_of_origin:
+  product_category:
+  containers:
+    multivalued: true
+  gross_weight:
+    range: decimal
+    description: 総重量（kg）
+  total_quantity:
+    range: decimal
+  lines:
+    range: InvoiceLine
+    multivalued: true
+    inlined_as_list: true
+  charge_totals:
+    range: ChargeAmount
+    multivalued: true
+    inlined_as_list: true
+    description: 費目別合計（match ノードが明細から計算して付与）
+  rates:
+    range: ChargeAmount
+    multivalued: true
+    inlined_as_list: true
+    description: 契約単価
+  charge_type:
+    range: uriorcurie
+    description: 費目（SKOS charge:xxx）
+  label_raw:
+    description: 請求書に書かれた費目名（正規化前）
+  quantity:
+    range: decimal
+  unit_price:
+    range: decimal
+  amount:
+    range: decimal
+  unmapped:
+    range: boolean
+  duty_amount:
+    range: decimal
+  consumption_tax_amount:
+    range: decimal
+  matched_po:
+    range: uriorcurie
+  matched_bl:
+    range: uriorcurie
+  matched_contract:
+    range: uriorcurie
+  matched_declaration:
+    range: uriorcurie
+
+enums:
+  Currency:
+    permissible_values:
+      JPY:
+      USD:
+      EUR:
+      CNY:
+  Incoterms:
+    permissible_values:
+      EXW:
+      FCA:
+      FOB:
+      CFR:
+      CIF:
+      CPT:
+      CIP:
+      DAP:
+      DPU:
+      DDP:

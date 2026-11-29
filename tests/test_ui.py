@@ -2,14 +2,14 @@
 
 from streamlit.testing.v1 import AppTest
 
-from conftest import ROOT
+from conftest import REPO
 from invoice_agent import config
 
 
 def _app(tmp_path, monkeypatch) -> AppTest:
     monkeypatch.setattr(config, "RUNTIME", tmp_path / "rt")
     monkeypatch.setenv("INVOICE_AGENT_RUNTIME", str(tmp_path / "rt"))
-    at = AppTest.from_file(str(ROOT / "ui" / "review_app.py"), default_timeout=180)
+    at = AppTest.from_file(str(REPO / "ui" / "review_app.py"), default_timeout=180)
     at.run()
     return at
 

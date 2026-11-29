@@ -1,0 +1,8 @@
+id: K01
+description: 正常
+input: data/samples/invoices/K01.txt
+expected:
+  decision: auto_register
+  violations: []
+  guidelines: []
+  unmapped: []

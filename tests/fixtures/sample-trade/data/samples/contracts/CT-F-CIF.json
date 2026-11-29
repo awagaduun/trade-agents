@@ -1,0 +1,14 @@
+{
+  "currency": "USD",
+  "document_date": "2026-04-01",
+  "document_number": "CT-F-CIF",
+  "id": "doc:contract/CT-F-CIF",
+  "incoterms": "CIF",
+  "rates": [
+    {
+      "amount": 300,
+      "charge_type": "charge:thc"
+    }
+  ],
+  "supplier": "party:kaiun_b"
+}

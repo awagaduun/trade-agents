@@ -1,0 +1,49 @@
+# 必須項目（check: required）
+- id: R-REQ-001
+  name: 請求書の基本項目
+  applies_to: Invoice
+  check: { required: [invoice.document_number, invoice.document_date, invoice.supplier, invoice.currency, invoice.total_amount] }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 8, quote: "請求書には請求番号、日付、請求元、通貨、合計金額の記載を要する" }
+
+- id: R-REQ-002
+  name: 運賃請求書はB/L番号と対応するB/Lが必要
+  applies_to: FreightInvoice
+  check: { required: [invoice.bl_number, bl] }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 12, quote: "運賃請求は船荷証券番号により照合する" }
+
+- id: R-REQ-003
+  name: 商業請求書は発注番号・インコタームズ・原産国が必要
+  applies_to: CommercialInvoice
+  check: { required: [invoice.po_number, invoice.incoterms, invoice.country_of_origin] }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 13, quote: "商業請求書には発注番号、貿易条件、原産国の記載を要する" }
+
+- id: R-REQ-004
+  name: 通関業者請求書は申告番号と対応する輸入申告が必要
+  applies_to: CustomsBrokerInvoice
+  check: { required: [invoice.declaration_number, declaration] }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 15, quote: "通関業者の請求は輸入申告番号により照合する" }
+
+- id: R-REQ-005
+  name: 国内事業者の請求書は登録番号が必要
+  applies_to: CustomsBrokerInvoice
+  check: { required: [invoice.registration_number] }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 9, quote: "国内事業者からの請求書は適格請求書発行事業者の登録番号を確認する" }
+
+- id: R-REQ-006
+  name: 商業請求書は対応する発注が必要
+  applies_to: CommercialInvoice
+  check: { required: [po] }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 13, quote: "発注のない商品代金の請求は支払わない" }
+
+- id: R-REQ-007
+  name: 運賃請求書は対応する発注が必要
+  applies_to: FreightInvoice
+  check: { required: [po] }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 12, quote: "運賃は発注（輸送手配）に基づき支払う" }

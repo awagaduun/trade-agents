@@ -7,8 +7,9 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("adopt_tools", ROOT / "scripts" / "adopt" / "adopt_tools.py")
+from conftest import REPO
+
+_spec = importlib.util.spec_from_file_location("adopt_tools", REPO / "scripts" / "adopt" / "adopt_tools.py")
 at = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(at)
 

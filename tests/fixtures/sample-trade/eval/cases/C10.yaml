@@ -1,0 +1,9 @@
+id: C10
+description: 発注番号 PO-C-999 に対応する発注がない
+input: data/samples/invoices/C10.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-REQ-006
+  guidelines: []
+  unmapped: []

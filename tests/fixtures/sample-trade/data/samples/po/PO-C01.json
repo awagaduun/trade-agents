@@ -1,0 +1,10 @@
+{
+  "contract_number": "CT-C-E",
+  "currency": "USD",
+  "document_date": "2026-05-01",
+  "document_number": "PO-C01",
+  "id": "doc:po/PO-C01",
+  "supplier": "party:trading_e",
+  "total_amount": 48000,
+  "total_quantity": 1200
+}

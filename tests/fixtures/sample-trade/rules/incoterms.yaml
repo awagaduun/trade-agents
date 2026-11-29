@@ -1,0 +1,50 @@
+# 導出ルール（check: derive）。インコタームズから費用負担を導く
+- id: R-INC-001
+  name: C/D条件では海上運賃は売主負担
+  applies_to: FreightInvoice
+  check:
+    derive:
+      when: [ { field: contract.incoterms, op: in, values: [CFR, CIF, CPT, CIP, DAP, DPU, DDP] } ]
+      then: { field: "invoice.charge_totals[ocean_freight].amount", op: not_exists }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 14, quote: "CIF・CFR等の条件では海上運賃は売主負担のため、買主宛の運賃請求は支払わない" }
+
+- id: R-INC-002
+  name: E/F条件では商業請求書に海上運賃を含めない
+  applies_to: CommercialInvoice
+  check:
+    derive:
+      when: [ { field: contract.incoterms, op: in, values: [EXW, FCA, FOB] } ]
+      then: { field: "invoice.charge_totals[ocean_freight].amount", op: not_exists }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 14, quote: "FOB等の条件では運賃は買主手配のため、輸出者の請求に運賃を含めてはならない" }
+
+- id: R-INC-003
+  name: 商業請求書の貿易条件は契約と一致
+  applies_to: CommercialInvoice
+  check:
+    derive:
+      when: [ { field: contract.incoterms, op: exists } ]
+      then: { field: invoice.incoterms, op: eq, value_from: contract.incoterms }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 14, quote: "請求書の貿易条件は売買契約と一致すること" }
+
+- id: R-INC-004
+  name: DDP条件では関税立替金は売主負担
+  applies_to: CustomsBrokerInvoice
+  check:
+    derive:
+      when: [ { field: contract.incoterms, op: eq, value: DDP } ]
+      then: { field: "invoice.charge_totals[duty_advance].amount", op: not_exists }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 14, quote: "DDP条件では関税は売主負担のため、関税立替金は売主へ請求する" }
+
+- id: R-INC-005
+  name: CIF/CIP条件では商業請求書に保険料を別建てしない
+  applies_to: CommercialInvoice
+  check:
+    derive:
+      when: [ { field: contract.incoterms, op: in, values: [CIF, CIP] } ]
+      then: { field: "invoice.charge_totals[insurance].amount", op: not_exists }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 14, quote: "CIF・CIP条件の保険料は価格に含まれ、別途請求は認めない" }

@@ -1,0 +1,83 @@
+# 金額・数量の許容差（check: compare）
+- id: R-TOL-001
+  name: 運賃請求の金額許容差
+  applies_to: FreightInvoice
+  scope: { supplier: "*", valid_from: 2026-04-01 }
+  check: { compare: invoice.total_amount, with: po.total_amount, tolerance_pct: 1.0 }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 12, quote: "運賃は発注額の±1%以内" }
+
+- id: R-TOL-001-A
+  overrides: R-TOL-001
+  scope: { supplier: "架空海運A", valid_from: 2026-10-15 }
+  check: { tolerance_pct: 3.0 }
+  source: { meeting: "2026-10-15 定例", quote: "A社は燃油サーチャージ変動のため3%まで許容" }
+
+- id: R-TOL-002
+  name: 商業請求書の金額許容差
+  applies_to: CommercialInvoice
+  check: { compare: invoice.total_amount, with: po.total_amount, tolerance_pct: 0.5 }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 13, quote: "商品代金は発注額の±0.5%以内" }
+
+- id: R-TOL-003
+  name: 商業請求書の数量とB/L数量の一致
+  applies_to: CommercialInvoice
+  check: { compare: invoice.total_quantity, with: bl.total_quantity, tolerance_abs: 0 }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 13, quote: "請求数量は船荷証券の数量と一致すること" }
+
+- id: R-TOL-004
+  name: 通関料は契約単価を超えない
+  applies_to: CustomsBrokerInvoice
+  check: { compare: "invoice.charge_totals[customs_clearance_fee].amount", with: "contract.rates[customs_clearance_fee].amount", tolerance_abs: 0, direction: over }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 15, quote: "通関料は料金契約の単価を上限とする" }
+
+- id: R-TOL-005
+  name: 運賃請求の重量とB/L重量の許容差
+  applies_to: FreightInvoice
+  check: { compare: invoice.gross_weight, with: bl.gross_weight, tolerance_pct: 2.0 }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 12, quote: "請求重量は船荷証券の総重量の±2%以内" }
+
+- id: R-TOL-006
+  name: 関税立替金は輸入申告の関税額と一致
+  applies_to: CustomsBrokerInvoice
+  check: { compare: "invoice.charge_totals[duty_advance].amount", with: declaration.duty_amount, tolerance_abs: 0 }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 15, quote: "関税立替金は輸入許可通知書の関税額と一致すること" }
+
+- id: R-TOL-007
+  name: THCは契約単価を超えない
+  applies_to: FreightInvoice
+  check: { compare: "invoice.charge_totals[thc].amount", with: "contract.rates[thc].amount", tolerance_abs: 0, direction: over }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 12, quote: "THCは料金契約の単価を上限とする" }
+
+# 承認 2026-11-28（候補 mined_R-TOL-008.yaml から）
+- id: R-TOL-008
+  name: 配送料は契約単価を超えない
+  applies_to: CustomsBrokerInvoice
+  check:
+    compare: invoice.charge_totals[delivery_fee].amount
+    with: contract.rates[delivery_fee].amount
+    tolerance_abs: 0
+    direction: over
+  on_violation: hold_for_review
+  source:
+    doc: 支払規程_v3.pdf
+    page: 15
+    quote: 通関業者の配送料は料金契約の単価を上限とする
+
+# 承認 2026-11-28（候補 mined_R-TOL-001-B.yaml から）
+- id: R-TOL-001-B
+  overrides: R-TOL-001
+  scope:
+    supplier: 架空海運B
+    valid_from: '2026-12-01'
+  check:
+    tolerance_pct: 2.0
+  source:
+    meeting: 2026-11-20 定例
+    quote: 架空海運Bは2026年12月1日から運賃の許容差を2%とする、で進めます

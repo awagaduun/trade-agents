@@ -1,0 +1,57 @@
+# 業務（ドメイン）の設定。判定対象の書類・照合相手・抽出する項目をここに書く。
+# エンジンのコード（src/）はこのファイルとオントロジーだけを見て動く。別の業務に使うときは、
+# このファイル・ontology/・vocab/・rules/ を書き換え、コードは変えない。
+name: trade-invoice
+title: 貿易請求書の照合（サンプル）
+ontology: ontology/trade.yaml
+namespace: https://example.org/trade#   # オントロジーのクラスとスロットの名前空間
+
+# 判定の対象になる書類
+target:
+  root: invoice              # ルールの項目の先頭（例 invoice.total_amount）
+  class: Invoice             # 判定対象の親クラス（オントロジーのクラス名）
+  default_kind: FreightInvoice
+  kinds:                     # 判定対象の種類（子クラス）→ 書類の表題
+    FreightInvoice: 運賃請求書
+    CommercialInvoice: 商業請求書
+    CustomsBrokerInvoice: 通関業者請求書
+
+# 照合の相手になる書類。<root>: クラス、判定対象側の番号スロット（key）、判定対象側のリンクスロット（link）、
+# 書類（JSON）を置くフォルダ（reference_data の下の dir）
+references:
+  po: {class: PurchaseOrder, key: po_number, link: matched_po, dir: po}
+  bl: {class: BillOfLading, key: bl_number, link: matched_bl, dir: bl}
+  contract: {class: Contract, key: contract_number, link: matched_contract, dir: contracts}
+  declaration: {class: ImportDeclaration, key: declaration_number, link: matched_declaration, dir: declarations}
+reference_data: data/samples
+
+# 書類の項目の表記 → スロット。モック LLM（テスト・評価）が「表記: 値」の行を読むときに使う。
+# supplier_name_raw / currency_raw は正規化前の取引先名・通貨。複数値のスロットはカンマ区切り。
+labels:
+  種類: kind
+  請求番号: document_number
+  請求日: document_date
+  請求元: supplier_name_raw
+  通貨: currency_raw
+  発注番号: po_number
+  B/L番号: bl_number
+  契約番号: contract_number
+  申告番号: declaration_number
+  登録番号: registration_number
+  インコタームズ: incoterms
+  原産国: country_of_origin
+  品目分類: product_category
+  コンテナ: containers
+  総重量(kg): gross_weight
+  数量合計: total_quantity
+  合計: total_amount
+
+# ルール候補を承認したときの ID の系列と書き込み先（check の種類ごと）。
+# derive は条件の項目名に when_field_contains の語を含むと、その系列に入る。
+rule_files:
+  compare: {series: TOL, file: tolerance.yaml}
+  required: {series: REQ, file: required.yaml}
+  match_count: {series: MAT, file: matching.yaml}
+  derive: {series: MAT, file: matching.yaml}
+  derive_when_field_contains:
+    incoterms: {series: INC, file: incoterms.yaml}

@@ -1,0 +1,18 @@
+{
+  "currency": "JPY",
+  "document_date": "2026-04-01",
+  "document_number": "CT-K-G",
+  "id": "doc:contract/CT-K-G",
+  "incoterms": "FOB",
+  "rates": [
+    {
+      "amount": 11800,
+      "charge_type": "charge:customs_clearance_fee"
+    },
+    {
+      "amount": 25000,
+      "charge_type": "charge:delivery_fee"
+    }
+  ],
+  "supplier": "party:tsukan_g"
+}

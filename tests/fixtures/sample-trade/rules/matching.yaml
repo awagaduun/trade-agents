@@ -1,0 +1,27 @@
+# 書類間の突き合わせ（check: derive / match_count）
+- id: R-MAT-001
+  name: 請求通貨は発注通貨と一致
+  applies_to: Invoice
+  check:
+    derive:
+      when: [ { field: po.currency, op: exists } ]
+      then: { field: invoice.currency, op: eq, value_from: po.currency }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 9, quote: "請求通貨は発注時の通貨と一致すること" }
+
+- id: R-MAT-002
+  name: 運賃請求のコンテナ番号はB/Lと一致
+  applies_to: FreightInvoice
+  check: { match_count: { left: invoice.containers, right: bl.containers } }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 12, quote: "請求対象のコンテナは船荷証券記載のコンテナと一致すること" }
+
+- id: R-MAT-003
+  name: 通関業者請求のB/L番号は輸入申告と一致
+  applies_to: CustomsBrokerInvoice
+  check:
+    derive:
+      when: [ { field: declaration.bl_number, op: exists } ]
+      then: { field: invoice.bl_number, op: eq, value_from: declaration.bl_number }
+  on_violation: hold_for_review
+  source: { doc: "支払規程_v3.pdf", page: 15, quote: "通関業者の請求は対象貨物の船荷証券番号を確認する" }

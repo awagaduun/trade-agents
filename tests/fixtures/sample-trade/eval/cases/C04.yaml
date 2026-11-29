@@ -1,0 +1,9 @@
+id: C04
+description: 金額差1.0%（許容0.5%超過）
+input: data/samples/invoices/C04.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-002
+  guidelines: []
+  unmapped: []

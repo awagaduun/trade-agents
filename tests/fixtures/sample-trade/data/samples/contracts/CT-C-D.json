@@ -1,0 +1,9 @@
+{
+  "currency": "USD",
+  "document_date": "2026-04-01",
+  "document_number": "CT-C-D",
+  "id": "doc:contract/CT-C-D",
+  "incoterms": "CIF",
+  "rates": [],
+  "supplier": "party:shoji_d"
+}

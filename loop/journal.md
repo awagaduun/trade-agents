@@ -143,3 +143,12 @@
   - エンジンの前提として残したもの: 明細（lines）・区分別合計（charge_totals / ChargeAmount）・取引先・通貨・書類番号。語彙ファイル名（charge_types / parties / currencies）
 - 評価: 変化なし（34件、一致率 1.000）。generated/ の差分なし
 - テスト: エラーメッセージの文言変更（「請求書クラス」→「判定対象のクラス」）に合わせて1件の期待文言を直した
+
+## 2026-11-29 G-2 テストをリポジトリ直下のサンプルから切り離す
+- やったこと:
+  - `tests/fixtures/sample-trade/`：サンプル一式（domain.yaml・ontology・vocab・rules・data/samples・eval）の固定データ
+  - conftest: 固定データを一時ディレクトリにコピーし、INVOICE_AGENT_ROOT をそこに向け、generated/ をその場で作る
+  - eval/run_eval.py と scripts/adopt/adopt_tools.py は INVOICE_AGENT_ROOT のプロジェクトを見る（未設定ならリポジトリ直下）
+- 確認: 直下の data/samples・rules・eval/cases を退避した状態でも pytest 119件が通る（backlog N-7 を含む）
+- 評価: 変化なし（34件、一致率 1.000）
+- 気づいた課題: サンプルは直下と固定データの2か所にある。直下は make new-case（G-3）で消える前提

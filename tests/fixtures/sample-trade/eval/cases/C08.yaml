@@ -1,0 +1,9 @@
+id: C08
+description: 原産国の記載なし
+input: data/samples/invoices/C08.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-REQ-003
+  guidelines: []
+  unmapped: []

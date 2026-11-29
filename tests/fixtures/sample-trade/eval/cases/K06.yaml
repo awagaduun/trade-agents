@@ -1,0 +1,9 @@
+id: K06
+description: DDP（関税は売主負担）なのに関税立替金を当社に請求
+input: data/samples/invoices/K06.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-INC-004
+  guidelines: []
+  unmapped: []

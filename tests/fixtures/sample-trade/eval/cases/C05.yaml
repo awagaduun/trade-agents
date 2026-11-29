@@ -1,0 +1,9 @@
+id: C05
+description: 請求数量1000、B/L数量980
+input: data/samples/invoices/C05.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-003
+  guidelines: []
+  unmapped: []
