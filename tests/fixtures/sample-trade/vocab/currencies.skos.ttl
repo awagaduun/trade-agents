@@ -1,0 +1,8 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix cur: <https://example.org/vocab/currency#> .
+
+cur:scheme a skos:ConceptScheme ; skos:prefLabel "通貨"@ja .
+cur:JPY a skos:Concept ; skos:inScheme cur:scheme ; skos:notation "JPY" ; skos:prefLabel "日本円"@ja ; skos:altLabel "円"@ja , "¥"@ja , "YEN"@en .
+cur:USD a skos:Concept ; skos:inScheme cur:scheme ; skos:notation "USD" ; skos:prefLabel "米ドル"@ja ; skos:altLabel "US$"@en , "$"@en , "US Dollar"@en .
+cur:EUR a skos:Concept ; skos:inScheme cur:scheme ; skos:notation "EUR" ; skos:prefLabel "ユーロ"@ja ; skos:altLabel "€"@en , "Euro"@en .
+cur:CNY a skos:Concept ; skos:inScheme cur:scheme ; skos:notation "CNY" ; skos:prefLabel "人民元"@ja ; skos:altLabel "RMB"@en , "元"@ja .

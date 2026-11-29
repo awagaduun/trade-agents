@@ -3,9 +3,9 @@
 import importlib.util
 import json
 
-from conftest import ROOT
+from conftest import REPO, ROOT
 
-spec = importlib.util.spec_from_file_location("run_eval", ROOT / "eval" / "run_eval.py")
+spec = importlib.util.spec_from_file_location("run_eval", REPO / "eval" / "run_eval.py")
 run_eval = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(run_eval)
 

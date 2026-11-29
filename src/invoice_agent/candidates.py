@@ -19,7 +19,6 @@ import yaml
 from . import config
 from .compiler.loader import RuleError, load_ruleset, read_yaml_list, schema_errors
 
-TARGET_BY_CATEGORY = {"TOL": "tolerance.yaml", "REQ": "required.yaml", "INC": "incoterms.yaml", "MAT": "matching.yaml"}
 CANDIDATE_ONLY = ("status", "target_file", "rationale", "_type", "duplicate_of")
 
 
@@ -48,16 +47,21 @@ def _all_ids(rules_dir: Path, cand_dir: Path) -> set[str]:
     return ids
 
 
-def _category(rule: dict[str, Any]) -> str:
+def _series(rule: dict[str, Any]) -> dict[str, str]:
+    """ルールの ID の系列と書き込み先（domain.yaml の rule_files）。"""
     check = rule.get("check") or {}
-    if "compare" in check:
-        return "TOL"
-    if "required" in check:
-        return "REQ"
-    if "match_count" in check:
-        return "MAT"
-    text = json.dumps(check, ensure_ascii=False)
-    return "INC" if "incoterms" in text else "MAT"
+    files = config.RULE_FILES
+    kind = next((k for k in ("compare", "required", "match_count", "derive") if k in check), "derive")
+    if kind == "derive":
+        text = json.dumps(check, ensure_ascii=False)
+        for word, series in (files.get("derive_when_field_contains") or {}).items():
+            if word in text:
+                return series
+    return files.get(kind) or {"series": kind[:3].upper(), "file": f"{kind}.yaml"}
+
+
+def _category(rule: dict[str, Any]) -> str:
+    return _series(rule)["series"]
 
 
 def next_id(rule: dict[str, Any], kind: str, rules_dir: Path, cand_dir: Path) -> str:
@@ -85,7 +89,7 @@ def target_file_for(rule: dict[str, Any], kind: str, rules_dir: Path) -> str:
                 continue
             if any(i.get("id") == rule["overrides"] for i in read_yaml_list(p) if isinstance(i, dict)):
                 return p.name
-    return TARGET_BY_CATEGORY[_category(rule)]
+    return _series(rule)["file"]
 
 
 def _slug(s: str) -> str:

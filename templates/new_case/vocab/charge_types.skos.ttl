@@ -1,0 +1,7 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix charge: <https://example.org/vocab/charge#> .
+
+# 明細の区分（費目・経費区分など）の同義語辞書。adopt-3 で判断カタログの概念から足す。
+# 例: charge:delivery_fee a skos:Concept ; skos:inScheme charge:scheme ; skos:prefLabel "配送料"@ja ; skos:altLabel "Delivery"@en .
+
+charge:scheme a skos:ConceptScheme ; skos:prefLabel "明細の区分"@ja .

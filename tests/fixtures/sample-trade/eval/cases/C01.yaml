@@ -1,0 +1,8 @@
+id: C01
+description: 正常（FOB）
+input: data/samples/invoices/C01.txt
+expected:
+  decision: auto_register
+  violations: []
+  guidelines: []
+  unmapped: []

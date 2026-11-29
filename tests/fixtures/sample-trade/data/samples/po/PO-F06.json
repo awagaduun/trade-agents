@@ -1,0 +1,9 @@
+{
+  "contract_number": "CT-F-C",
+  "currency": "USD",
+  "document_date": "2026-07-01",
+  "document_number": "PO-F06",
+  "id": "doc:po/PO-F06",
+  "supplier": "party:forwarder_c",
+  "total_amount": 1750
+}

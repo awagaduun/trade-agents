@@ -7,6 +7,17 @@ description: 実案件の規程・契約・会議録から、このアプリ（�
 
 引数: `<案件名>`（例 `sample-trade`）。成果物はすべて `adoption/<案件名>/` に置く。
 
+## 始める前に（新しいリポジトリのとき）
+
+`domain.yaml` の `name` が `trade-invoice`（サンプルのまま）で、案件がサンプルと別なら、先にサンプルを消す。
+消す内容を人に見せ、了承を得てから実行する（`make new-case` は消す一覧を表示する）。
+
+```bash
+make new-case NAME=<案件名>          # 了承を得たら YES=1 を付けて実行
+```
+
+続けて `bash scripts/loop_check.sh` を通し、`loop: new-case <案件名>` でコミットする。資料と過去実績は `data/private/`（git に入らない）に置いてもらう。
+
 ## 流れ
 
 | 順 | skill | 成果物 | 次に進む条件（ゲート） |

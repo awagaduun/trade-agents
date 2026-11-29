@@ -110,7 +110,8 @@ with st.sidebar:
         st.session_state["results"] = [runner.process(config.SAMPLES / "invoices" / f"{s}.txt") for s in chosen]
 
     with st.expander("請求書のテキストを貼り付けて処理"):
-        default_text = (config.SAMPLES / "invoices" / "F03.txt").read_text(encoding="utf-8")
+        f03 = config.SAMPLES / "invoices" / "F03.txt"
+        default_text = f03.read_text(encoding="utf-8") if f03.exists() else ""
         text = st.text_area("請求書（サンプルの書式）", default_text, height=320)
         if st.button("この請求書を処理"):
             st.session_state["results"] = [runner.process(text=text)]
@@ -119,7 +120,7 @@ with st.sidebar:
         from invoice_agent.rule_miner import mine_file
 
         report = []
-        for f in DEMO_DOCS:
+        for f in [d for d in DEMO_DOCS if d.exists()]:
             report += [{**r, "file": f.name} for r in mine_file(f, runner.deps.llm)]
         st.session_state["mined"] = report
 

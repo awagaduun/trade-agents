@@ -1,0 +1,9 @@
+id: F06
+description: 請求書のコンテナ番号の1本がB/Lにない
+input: data/samples/invoices/F06.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-MAT-002
+  guidelines: []
+  unmapped: []

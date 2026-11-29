@@ -1,0 +1,9 @@
+id: K07
+description: 請求書のB/L番号が輸入申告のB/L番号と不一致
+input: data/samples/invoices/K07.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-MAT-003
+  guidelines: []
+  unmapped: []

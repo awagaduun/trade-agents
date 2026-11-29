@@ -1,0 +1,9 @@
+id: F07
+description: CIF契約（運賃は売主負担）なのに買主宛に海上運賃を請求
+input: data/samples/invoices/F07.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-INC-001
+  guidelines: []
+  unmapped: []

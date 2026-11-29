@@ -50,7 +50,7 @@ def _is_number(v: Any) -> bool:
 def bind_path(fp: FieldPath, var: str, vs: _Vars, roots: dict[str, str]) -> list[str]:
     """パスの値を var に束縛する三つ組パターン。roots は root → 書類の変数（同じクエリ内で共有）。"""
     lines: list[str] = []
-    if fp.root == "invoice":
+    if fp.root == config.TARGET_ROOT:
         doc = "$this"
     else:
         link = config.ROOTS[fp.root][1]
@@ -205,7 +205,7 @@ def _match_count_query(rule: EffectiveRule, vs: _Vars, roots: dict[str, str]) ->
     # 相手の書類が存在するときだけ判定する（書類の有無は required で見る）
     lines: list[str] = []
     for fp in (left, right):
-        if fp.root != "invoice" and fp.root not in roots:
+        if fp.root != config.TARGET_ROOT and fp.root not in roots:
             lines += bind_path(FieldPath(raw=fp.root, root=fp.root), vs.new("doc"), vs, roots)
 
     def one_side(src: FieldPath, dst: FieldPath, label: str) -> str:

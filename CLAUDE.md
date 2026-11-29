@@ -15,7 +15,8 @@
 ## 2. 構成と流れ
 
 ```
-ontology/trade.yaml   LinkML。→ generated/trade.{owl,shacl}.ttl, trade_pydantic.py
+domain.yaml           業務の設定：オントロジーのパス、判定対象の書類の種類、照合相手（references）、抽出する項目の表記、ルールIDの系列
+ontology/<名前>.yaml  LinkML（domain.yaml の ontology）。→ generated/<名前>.{owl,shacl}.ttl, <名前>_pydantic.py
 vocab/*.skos.ttl      費目・取引先・通貨の同義語（SKOS）
 rules/*.yaml          判定ルール（_schema.yaml がルール自体のスキーマ）。guidelines.yaml は判定に使わない目安
 rules/_candidates/    rule_miner と learn が出す候補。人が承認すると rules/ に追記される
@@ -31,10 +32,16 @@ src/invoice_agent/
 ui/review_app.py      Streamlit：ルール候補の承認・修正・却下と、確認キューの判断
 eval/                 cases/*.yaml（入力と期待判定）、run_eval.py、baseline.json
 loop/                 backlog.md、journal.md、report_template.md
+adoption/<案件名>/    導入の成果物（scope.yaml、catalog.yaml、frame.md、trace.md など。.claude/skills/adopt*）
+scripts/new_case.py   make new-case：サンプルを消して新しい案件のひな形にする（templates/new_case/）
+tests/fixtures/       テスト用の固定データ（サンプル一式）。テストは直下の rules/ や data/ に依存しない
 ```
 
-ルールの項目は `<root>.<slot>` か `<root>.<slot>[<費目>].amount`。root は `invoice / po / bl / contract / declaration`、
-slot は `ontology/trade.yaml` のスロット名、費目は `vocab/charge_types.skos.ttl` のローカル名。
+直下が貿易請求書のサンプルのとき、`domain.yaml` の name は `trade-invoice`。`make new-case` 後は案件名になる。
+
+ルールの項目は `<root>.<slot>` か `<root>.<slot>[<費目>].amount`。root は `domain.yaml` の `target.root` と `references` のキー
+（サンプルでは `invoice / po / bl / contract / declaration`）、slot はオントロジーのスロット名、費目は `vocab/charge_types.skos.ttl` のローカル名。
+**別の業務に合わせるときも src/ は変えない。** `domain.yaml`・オントロジー・語彙・ルールを変える（変えるのは adopt-3 で人が承認してから）。
 `check` の種類は **compare / required / derive / match_count の4つ**。増やすのはコード変更なので、必ず人に聞く。
 
 ## 3. よく使うコマンド
@@ -47,6 +54,7 @@ make eval         # 評価してベースラインと比べる
 make loop-check   # 1周の最後に必ず実行（scripts/loop_check.sh）
 make mine         # 規程・会議録からルール候補
 make review-ui    # レビュー画面
+make new-case NAME=<案件名>   # サンプルを消して新しい案件を始める（消す内容を表示して確認する）
 uv run invoice-agent process data/samples/invoices/F03.txt
 ```
 

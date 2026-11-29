@@ -1,0 +1,10 @@
+{
+  "contract_number": "CT-C-D",
+  "currency": "USD",
+  "document_date": "2026-06-01",
+  "document_number": "PO-C02",
+  "id": "doc:po/PO-C02",
+  "supplier": "party:shoji_d",
+  "total_amount": 52500,
+  "total_quantity": 1500
+}

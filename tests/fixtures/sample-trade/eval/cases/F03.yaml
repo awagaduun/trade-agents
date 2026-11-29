@@ -1,0 +1,9 @@
+id: F03
+description: 金額差2.0%（許容1%超過）
+input: data/samples/invoices/F03.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-001
+  guidelines: []
+  unmapped: []

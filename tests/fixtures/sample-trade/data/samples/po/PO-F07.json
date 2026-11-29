@@ -1,0 +1,9 @@
+{
+  "contract_number": "CT-F-CIF",
+  "currency": "USD",
+  "document_date": "2026-08-01",
+  "document_number": "PO-F07",
+  "id": "doc:po/PO-F07",
+  "supplier": "party:kaiun_b",
+  "total_amount": 1600
+}

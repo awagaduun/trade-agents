@@ -1,0 +1,21 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix party: <https://example.org/vocab/party#> .
+
+# 取引先の名寄せ辞書（すべて架空の会社）。ルールの scope.supplier は prefLabel か notation で書く。
+
+party:scheme a skos:ConceptScheme ; skos:prefLabel "取引先"@ja .
+
+party:kaiun_a a skos:Concept ; skos:inScheme party:scheme ; skos:notation "KAIUN-A" ;
+  skos:prefLabel "架空海運A"@ja ; skos:altLabel "Kakuu Kaiun A"@en , "KAIUN-A LINE"@en , "架空海運A株式会社"@ja .
+party:kaiun_b a skos:Concept ; skos:inScheme party:scheme ; skos:notation "KAIUN-B" ;
+  skos:prefLabel "架空海運B"@ja ; skos:altLabel "Kakuu Kaiun B"@en , "架空海運B株式会社"@ja .
+party:forwarder_c a skos:Concept ; skos:inScheme party:scheme ; skos:notation "FWD-C" ;
+  skos:prefLabel "架空フォワーダーC"@ja ; skos:altLabel "Forwarder C Logistics"@en .
+party:shoji_d a skos:Concept ; skos:inScheme party:scheme ; skos:notation "SHOJI-D" ;
+  skos:prefLabel "架空商事D"@ja ; skos:altLabel "Kakuu Trading D Co., Ltd."@en .
+party:trading_e a skos:Concept ; skos:inScheme party:scheme ; skos:notation "TRADING-E" ;
+  skos:prefLabel "Fictional Trading E"@en ; skos:altLabel "架空トレーディングE"@ja , "Fictional Trading E Ltd."@en .
+party:tsukan_f a skos:Concept ; skos:inScheme party:scheme ; skos:notation "TSUKAN-F" ;
+  skos:prefLabel "架空通関F"@ja ; skos:altLabel "架空通関F株式会社"@ja , "Customs Broker F"@en .
+party:tsukan_g a skos:Concept ; skos:inScheme party:scheme ; skos:notation "TSUKAN-G" ;
+  skos:prefLabel "架空通関G"@ja ; skos:altLabel "Customs Broker G"@en .

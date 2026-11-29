@@ -16,6 +16,7 @@ src/ のコードは変更せず、公開されている関数だけを使う。
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 import unicodedata
@@ -24,7 +25,7 @@ from typing import Any
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(os.environ.get("INVOICE_AGENT_ROOT", Path(__file__).resolve().parents[2]))  # 案件のプロジェクト
 KINDS = {"tolerance", "required", "consistency", "derivation", "exception", "guideline", "other"}
 STRENGTHS = {"must", "should", "info"}
 EXPRESSIBLE = {"compare", "required", "derive", "match_count", "override", "guideline", "not_expressible", "not_a_rule"}

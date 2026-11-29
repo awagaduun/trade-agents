@@ -1,4 +1,4 @@
-"""照合相手の書類（発注・B/L・契約・輸入申告）と語彙を入れる Oxigraph ストア。
+"""照合相手の書類（domain.yaml の references）と語彙を入れる Oxigraph ストア。
 
 サーバーは立てず、プロセス内に組み込んで使う。
 """
@@ -14,18 +14,13 @@ from rdflib import Graph, URIRef
 from .. import config
 from .rdf import to_graph
 
-DOC_DIRS = {
-    "po": "PurchaseOrder",
-    "bl": "BillOfLading",
-    "contracts": "Contract",
-    "declarations": "ImportDeclaration",
-}
+DOC_DIRS = {ref["dir"]: ref["class"] for ref in config.REFERENCES.values()}
 
 
 class ReferenceStore:
     def __init__(self, samples_dir: Path | None = None, vocab_dir: Path | None = None) -> None:
         self.store = ox.Store()
-        samples_dir = samples_dir or config.SAMPLES
+        samples_dir = samples_dir or config.REFERENCE_DATA
         vocab_dir = vocab_dir or config.VOCAB_DIR
         g = Graph()
         for sub, cls in DOC_DIRS.items():

@@ -131,3 +131,43 @@
 - 運用期間の実データがないので、評価ケース34件の期待値を人の判定とみなした。一致 34/34、見逃し 0、止めすぎ 0、learn の候補 0
 - CLI で F13・F09・F11 を処理し、確認キューに F13・F09 が入ることを確かめた（data/runtime は片づけた）
 - 導入スキルを一通り当てはめた結果、人の判断が必要な事項は adoption/sample-trade/frame.md の4件と G-003 の承認
+
+## 2026-11-29 G-1 業務固有の設定を domain.yaml に出す
+- 目的: 別の業務（書類の種類・照合相手が違う）でも src/ を変えずに使えるようにする
+- やったこと:
+  - `domain.yaml`（新規）: オントロジーのパス・名前空間、判定対象の親クラスと種類、照合相手（root・クラス・番号スロット・リンク・データの置き場所）、
+    モック抽出の表記→スロット、ルール候補の ID 系列と書き込み先
+  - config が domain.yaml を読む。match / store / paths / shacl / loader / normalize / candidates / LLM（モック抽出・実 LLM の指示と抽出スキーマ）から貿易固有の記述を除いた
+  - normalize: 種類ごとに写す項目を固定の一覧ではなくオントロジーのクラス定義から決める。列挙型の値は大文字小文字の違いを吸収（以前の incoterms の大文字化を一般化）
+  - Makefile: オントロジーのファイル名を domain.yaml から取る
+  - エンジンの前提として残したもの: 明細（lines）・区分別合計（charge_totals / ChargeAmount）・取引先・通貨・書類番号。語彙ファイル名（charge_types / parties / currencies）
+- 評価: 変化なし（34件、一致率 1.000）。generated/ の差分なし
+- テスト: エラーメッセージの文言変更（「請求書クラス」→「判定対象のクラス」）に合わせて1件の期待文言を直した
+
+## 2026-11-29 G-2 テストをリポジトリ直下のサンプルから切り離す
+- やったこと:
+  - `tests/fixtures/sample-trade/`：サンプル一式（domain.yaml・ontology・vocab・rules・data/samples・eval）の固定データ
+  - conftest: 固定データを一時ディレクトリにコピーし、INVOICE_AGENT_ROOT をそこに向け、generated/ をその場で作る
+  - eval/run_eval.py と scripts/adopt/adopt_tools.py は INVOICE_AGENT_ROOT のプロジェクトを見る（未設定ならリポジトリ直下）
+- 確認: 直下の data/samples・rules・eval/cases を退避した状態でも pytest 119件が通る（backlog N-7 を含む）
+- 評価: 変化なし（34件、一致率 1.000）
+- 気づいた課題: サンプルは直下と固定データの2か所にある。直下は make new-case（G-3）で消える前提
+
+## 2026-11-29 G-3 make new-case（サンプルを消して新しい案件を始める）
+- やったこと:
+  - `scripts/new_case.py` と `make new-case NAME=<案件名>`（消す内容を表示して確認。YES=1 で確認なし）
+    - 消す: data/samples、adoption の既存案件、eval/cases、rules のルールと候補、ontology の既存オントロジー、generated、取引先・明細区分の辞書の中身
+    - 置く: templates/new_case/ のひな形（domain.yaml、最小オントロジー〔エンジンの前提＋判定対象 Target〕、空のルール、0件のベースライン、loop の記録、adoption/<案件名>/scope.yaml）
+    - generated/ を作り直す
+  - Makefile の mine / demo はサンプルのパスを決め打ちせず、MINE_FILES= / DEMO_FILES= で指定（既定はサンプルがあればそれ）
+  - レビュー画面はサンプルがなくても起動する
+  - tests/test_new_case.py（3件）: サンプルが消えること、空の状態でコンパイルと評価が通ること、ひな形の判定対象にルールYAMLを1件足すと src/ を変えずに判定が変わること
+- 確認: リポジトリのコピーで make new-case → loop_check（ruff・pytest 122件・make gen 差分なし・評価 0件）が通る。コピーにサンプルの残りがないこと
+- 評価: 変化なし（直下はまだサンプルのまま。34件、一致率 1.000）
+
+## 2026-11-29 G-4 新しい案件の始め方を文書化
+- README: 「新しい案件を始める」（テンプレートリポジトリ → make new-case → /adopt）、domain.yaml の説明、別の業務に使うときの前提
+- CLAUDE.md: 構成に domain.yaml・adoption・new_case・tests/fixtures を追加。root は domain.yaml から決まること、別の業務でも src/ を変えないこと
+- skill: adopt に「始める前に（make new-case）」、adopt-3 に domain.yaml の変更案、adopt-4 に合成データの置き場所と書式、adopt-1 にひな形
+- 評価: 変化なし（34件、一致率 1.000）
+- 人の作業として残るもの: GitHub でこのリポジトリを Template repository に設定する（設定画面の操作）

@@ -1,0 +1,9 @@
+id: K09
+description: 雑費あり。違反はないがガイドラインG-002で確認推奨
+input: data/samples/invoices/K09.txt
+expected:
+  decision: hold_for_review
+  violations: []
+  guidelines:
+  - G-002
+  unmapped: []

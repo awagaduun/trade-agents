@@ -1,0 +1,8 @@
+id: C02
+description: 正常（CIF）
+input: data/samples/invoices/C02.txt
+expected:
+  decision: auto_register
+  violations: []
+  guidelines: []
+  unmapped: []

@@ -1,0 +1,9 @@
+id: C03
+description: CIF なのに保険料を別建て（合計は発注額と一致）
+input: data/samples/invoices/C03.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-INC-005
+  guidelines: []
+  unmapped: []

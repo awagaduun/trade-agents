@@ -1,0 +1,9 @@
+id: C09
+description: 請求通貨EURが発注通貨USDと不一致
+input: data/samples/invoices/C09.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-MAT-001
+  guidelines: []
+  unmapped: []

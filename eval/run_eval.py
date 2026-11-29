@@ -19,13 +19,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.environ.get("INVOICE_AGENT_ROOT", Path(__file__).resolve().parents[1]))  # 評価するプロジェクト
 CASES = ROOT / "eval" / "cases"
 RESULTS = ROOT / "eval" / "results"
 HIGHER_IS_BETTER = ("match_rate", "decision_accuracy")

@@ -7,11 +7,13 @@ description: 導入手順の3番目。判断カタログの概念をオントロ
 
 引数: `<案件名>`。前提: `catalog.yaml` が adopt-2 のゲートを通っている。
 
-この工程の成果は**提案**であり、`ontology/` と `vocab/` と `rules/_schema.yaml` は書き換えない。変更は人が承認してから、別のループの1周として行う（CLAUDE.md 5章）。
+この工程の成果は**提案**であり、`domain.yaml`・`ontology/`・`vocab/`・`rules/_schema.yaml` は書き換えない。変更は人が承認してから、別のループの1周として行う（CLAUDE.md 5章）。
+
+`make new-case` 直後は、オントロジーが最小のひな形（判定対象 `Target` / `TargetDocument` だけ）になっている。この場合は「オントロジーの変更案」が設計の中心になる。
 
 ## 手順
 
-1. 今の枠を読む：`ontology/trade.yaml`（クラスとスロット）、`vocab/*.skos.ttl`（費目・取引先・通貨）、`rules/_schema.yaml`（check の書き方）、既存の `rules/*.yaml`
+1. 今の枠を読む：`domain.yaml`（判定対象・照合相手・項目の表記）、オントロジー（`domain.yaml` の `ontology`。クラスとスロット）、`vocab/*.skos.ttl`（費目・取引先・通貨）、`rules/_schema.yaml`（check の書き方）、既存の `rules/*.yaml`
 2. 判断カタログの各件に、次の列を足す
 
    ```yaml
@@ -35,13 +37,16 @@ description: 導入手順の3番目。判断カタログの概念をオントロ
 4. `adoption/<案件名>/frame.md` を書く。見出しは次の4つ
    - **カバレッジ**：`expressible_as` 別の件数。4種で表せる割合（目安8割）
    - **語彙の不足**：`concepts` のうち、オントロジーのスロットにも語彙にもないもの（費目なら `charge:` に足す SKOS 案を書く）
-   - **オントロジーの変更案**：足りないクラス・スロット。LinkML の差分の形で書く。根拠の判断 ID を必ず付ける
+   - **オントロジーと domain.yaml の変更案**：足りないクラス・スロットを LinkML の差分の形で書く。根拠の判断 ID を必ず付ける。
+     判定対象の種類（`target.kinds`）、照合相手（`references`：クラス・判定対象側の番号スロット・リンクスロット・データのフォルダ）、
+     書類の項目の表記（`labels`）も合わせて案にする。オントロジーの「エンジンの前提」（Document・Line・ChargeAmount・Supplier と
+     そのスロット）は消さない
    - **人に決めてほしいこと**：`not_expressible` の扱い（guideline に逃がすか、check の種類を増やすか）、オントロジー変更の採否
    - あわせて `trace.md` の「出典の引用が資料に見つからないルール」と「カタログから参照されていないルール」を載せる。既存ルールに、今回の資料では根拠が確認できないものがあるということなので、人の確認事項にする
 
 ## ゲート
 
-`check-catalog` が0件。`frame.md` の「人に決めてほしいこと」に人が答えた。オントロジーを変える場合は、その変更（`make gen` と `loop_check` を含む）を先に1周で済ませる。
+`check-catalog` が0件。`frame.md` の「人に決めてほしいこと」に人が答えた。オントロジーや `domain.yaml` を変える場合は、その変更（`make gen` と `loop_check` を含む）を先に1周で済ませる。この変更で `src/` を変える必要が出たら止めて人に聞く（エンジンの前提で表せない業務）。
 
 ## 完了
 

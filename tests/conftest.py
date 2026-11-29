@@ -1,16 +1,54 @@
 from __future__ import annotations
 
+import atexit
 import os
 import shutil
+import subprocess
+import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 
 os.environ["INVOICE_AGENT_LLM"] = "mock"  # テストは課金 API を呼ばない
 
+REPO = Path(__file__).resolve().parents[1]
+FIXTURE = REPO / "tests" / "fixtures" / "sample-trade"
+
+
+def _prepare_project() -> Path:
+    """固定データ（tests/fixtures/sample-trade）を一時ディレクトリにコピーし、generated/ を作る。
+
+    テストはリポジトリ直下のプロジェクト（案件の rules/ や data/）に依存しない。
+    直下のサンプルを make new-case で消しても、ここでエンジンを検証できる。
+    """
+    root = Path(tempfile.mkdtemp(prefix="invoice-agent-test-"))
+    atexit.register(shutil.rmtree, root, ignore_errors=True)
+    shutil.copytree(FIXTURE, root, dirs_exist_ok=True)
+    env = {**os.environ, "INVOICE_AGENT_ROOT": str(root), "INVOICE_AGENT_RUNTIME": str(root / "data" / "runtime")}
+    onto = root / "ontology" / "trade.yaml"
+    gen = root / "generated"
+    gen.mkdir()
+    bindir = Path(sys.executable).parent
+    for tool, args, out in (
+        ("gen-owl", ["--no-metadata"], "trade.owl.ttl"),
+        ("gen-shacl", ["--no-metadata"], "trade.shacl.ttl"),
+        ("gen-pydantic", ["--meta", "None"], "trade_pydantic.py"),
+    ):
+        with open(gen / out, "w", encoding="utf-8") as f:
+            subprocess.run([str(bindir / tool), *args, str(onto)], stdout=f, stderr=subprocess.DEVNULL, check=True, env=env)
+    subprocess.run([sys.executable, "-m", "invoice_agent.compiler"], check=True, env=env, stdout=subprocess.DEVNULL)
+    return root
+
+
+if "INVOICE_AGENT_ROOT" not in os.environ:
+    _root = _prepare_project()
+    os.environ["INVOICE_AGENT_ROOT"] = str(_root)
+    os.environ["INVOICE_AGENT_RUNTIME"] = str(_root / "data" / "runtime")
+
 from invoice_agent import config  # noqa: E402
 
-ROOT = config.ROOT
+ROOT = config.ROOT  # テスト用プロジェクト（固定データのコピー）
 INVOICES = config.SAMPLES / "invoices"
 
 

@@ -1,0 +1,34 @@
+# 業務（ドメイン）の設定。make new-case で作ったひな形。adopt-3（枠の設計）で業務に合わせて書き換える。
+# エンジンのコード（src/）はこのファイルとオントロジーだけを見て動く。
+name: {{name}}
+title: {{name}}
+ontology: ontology/{{name}}.yaml
+namespace: https://example.org/{{name}}#
+
+# 判定の対象になる書類。class と kinds はオントロジーのクラス名（adopt-3 で業務の名前に変える）
+target:
+  root: target               # ルールの項目の先頭（例 target.total_amount）
+  class: Target
+  default_kind: TargetDocument
+  kinds:
+    TargetDocument: 対象書類
+
+# 照合の相手になる書類（例 po: {class: PurchaseOrder, key: po_number, link: matched_po, dir: po}）
+references: {}
+reference_data: data/reference
+
+# 書類の項目の表記 → スロット（モック LLM が「表記: 値」の行を読むときに使う）
+labels:
+  種類: kind
+  書類番号: document_number
+  日付: document_date
+  取引先: supplier_name_raw
+  通貨: currency_raw
+  合計: total_amount
+
+# ルール候補を承認したときの ID の系列と書き込み先
+rule_files:
+  compare: {series: TOL, file: tolerance.yaml}
+  required: {series: REQ, file: required.yaml}
+  match_count: {series: MAT, file: matching.yaml}
+  derive: {series: DER, file: derivation.yaml}

@@ -1,0 +1,7 @@
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix party: <https://example.org/vocab/party#> .
+
+# 取引先の名寄せ辞書。ルールの scope.supplier は prefLabel か notation で書く。
+# 例: party:supplier_a a skos:Concept ; skos:inScheme party:scheme ; skos:notation "SUP-A" ; skos:prefLabel "取引先A"@ja .
+
+party:scheme a skos:ConceptScheme ; skos:prefLabel "取引先"@ja .

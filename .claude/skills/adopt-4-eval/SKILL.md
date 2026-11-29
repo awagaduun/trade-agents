@@ -26,7 +26,8 @@ description: 導入手順の4番目。ルールを書く前に、正解付きの
      unmapped: []
    ```
 
-   - 入力の書類（発注・B/L・契約など）が要るなら `data/samples/` に合成データを足す（`data/samples/generate.py`）。実データは入れない
+   - 照合相手の書類（JSON）が要るなら、`domain.yaml` の `reference_data` の下（`references` の `dir`）に合成データを足す。実データは入れない
+   - 判定対象の書類はモック LLM が読める「表記: 値」の形（表記は `domain.yaml` の `labels`、明細は `--- 明細` から `---` の間に「区分 | 数量 | 単価 | 金額」）で合成する
 3. トレース表で穴を探す
 
    ```bash

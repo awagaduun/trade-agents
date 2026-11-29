@@ -1,0 +1,9 @@
+id: F08
+description: THC 350 が契約単価 300 を超過（合計は発注額と一致）
+input: data/samples/invoices/F08.txt
+expected:
+  decision: hold_for_review
+  violations:
+  - R-TOL-007
+  guidelines: []
+  unmapped: []

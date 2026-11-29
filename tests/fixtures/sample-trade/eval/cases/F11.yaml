@@ -1,0 +1,8 @@
+id: F11
+description: B社・2026-12-01以降。金額差1.5%は2%以内
+input: data/samples/invoices/F11.txt
+expected:
+  decision: auto_register
+  violations: []
+  guidelines: []
+  unmapped: []
