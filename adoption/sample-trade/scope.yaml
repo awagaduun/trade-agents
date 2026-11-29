@@ -1,0 +1,29 @@
+# adopt-1 対象選定（サンプル資料に当てはめた例）
+case: sample-trade
+task: 貿易業務の請求書（運賃・商業・通関業者）を発注・B/L・契約・輸入申告と照合し、問題がなければ請求登録する
+decisions: [auto_register, hold_for_review]
+documents:
+  - {name: 運賃請求書, class: FreightInvoice, role: 判定対象}
+  - {name: 商業請求書, class: CommercialInvoice, role: 判定対象}
+  - {name: 通関業者請求書, class: CustomsBrokerInvoice, role: 判定対象}
+  - {name: 発注, class: PurchaseOrder, role: 照合相手}
+  - {name: 船荷証券（B/L）, class: BillOfLading, role: 照合相手}
+  - {name: 料金契約・売買契約, class: Contract, role: 照合相手}
+  - {name: 輸入申告（輸入許可通知書）, class: ImportDeclaration, role: 照合相手}
+suppliers: [架空海運A, 架空海運B, 架空フォワーダーC, 架空商事D, 架空通関F, 架空通関G]
+sources:
+  - {path: data/samples/docs/支払規程_v3.txt, kind: doc}
+  - {path: data/samples/meetings/2026-10-15_定例.txt, kind: meeting}
+  - {path: data/samples/meetings/2026-11-20_定例.txt, kind: meeting}
+history:
+  location: eval/cases/
+  count: 33            # 運賃 12、商業 10、通関業者 11。自動登録 7、確認に回す 26
+  has_human_decision: true
+  note: 合成データ。実案件では人の判定が残っている過去案件を data/private/history/ に置く
+first_slice: >-
+  サンプルなので全範囲。実案件なら「架空海運A の運賃請求書 × 規程 p.12 のルール」から始める
+open_questions:   # adopt-2 の ambiguity から移したもの
+  - J-003 規程の第9条「国内事業者」は通関業者だけを指すか。「確認する」は記載の必須か、番号の有効性確認までか
+  - J-010 第14条「CIF・CFR等」の「等」に CPT・CIP・DAP・DPU・DDP を含めるか
+  - J-014 A社3%許容の適用開始日（会議日 2026-10-15 からでよいか）
+  - J-016 B社2%許容について、経理の「システム側の対応は来週確認します」は承認とみなしてよいか
