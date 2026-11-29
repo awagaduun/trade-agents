@@ -17,6 +17,8 @@
 - [ ] N-5 日次レポートを `loop/report_template.md` から自動で下書きするスクリプト
 
 ## 完了
+- [x] G-3 make new-case（サンプルを消して新しい案件のひな形にする）
+- [x] G-4 新しい案件の始め方を README・CLAUDE.md・skill に書いた
 - [x] G-1 業務固有の設定を domain.yaml に出す
 - [x] G-2（N-7 を含む）テストを tests/fixtures/sample-trade に切り離す
 - [x] A-1 導入スキルを sample-trade に当てはめた（再現率 15/16、根拠の見つからない既存ルール 12件、評価ケース F13 追加）

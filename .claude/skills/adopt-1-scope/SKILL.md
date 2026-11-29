@@ -41,6 +41,7 @@ open_questions: []                            # 人に確認したいこと
 
 - 資料ファイルの1行目に `文書名: ...` か `会議: YYYY-MM-DD ...` があると、出典名が自動で決まる（`rule_miner.source_meta`）。ない資料には1行目に足す
 - `documents.class` が今のオントロジーにないクラスなら、その旨を `open_questions` に書く（adopt-3 で扱う）
+- `make new-case` 後なら `adoption/<案件名>/scope.yaml` のひな形があるので、それを埋める
 
 ## 完了
 

@@ -164,3 +164,10 @@
   - tests/test_new_case.py（3件）: サンプルが消えること、空の状態でコンパイルと評価が通ること、ひな形の判定対象にルールYAMLを1件足すと src/ を変えずに判定が変わること
 - 確認: リポジトリのコピーで make new-case → loop_check（ruff・pytest 122件・make gen 差分なし・評価 0件）が通る。コピーにサンプルの残りがないこと
 - 評価: 変化なし（直下はまだサンプルのまま。34件、一致率 1.000）
+
+## 2026-11-29 G-4 新しい案件の始め方を文書化
+- README: 「新しい案件を始める」（テンプレートリポジトリ → make new-case → /adopt）、domain.yaml の説明、別の業務に使うときの前提
+- CLAUDE.md: 構成に domain.yaml・adoption・new_case・tests/fixtures を追加。root は domain.yaml から決まること、別の業務でも src/ を変えないこと
+- skill: adopt に「始める前に（make new-case）」、adopt-3 に domain.yaml の変更案、adopt-4 に合成データの置き場所と書式、adopt-1 にひな形
+- 評価: 変化なし（34件、一致率 1.000）
+- 人の作業として残るもの: GitHub でこのリポジトリを Template repository に設定する（設定画面の操作）
