@@ -1,0 +1,13 @@
+# adopt-1 対象選定（ひな形）。/adopt-1-scope {{name}} で埋める
+case: {{name}}
+task: 判定業務の一文説明
+decisions: [auto_register, hold_for_review]
+documents: []          # - {name: 書類名, class: オントロジーのクラス名, role: 判定対象 | 照合相手}
+suppliers: []
+sources: []            # - {path: data/private/規程.pdf, kind: doc}   実データは data/private/（git に入らない）
+history:
+  location: data/private/history/
+  count: 0
+  has_human_decision: false
+first_slice: ""
+open_questions: []

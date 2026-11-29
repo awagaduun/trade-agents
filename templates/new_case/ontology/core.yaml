@@ -1,0 +1,97 @@
+id: https://example.org/{{name}}
+name: {{name_id}}
+title: {{name}} のオントロジー（ひな形）
+description: >-
+  make new-case で作った最小のオントロジー。adopt-3（枠の設計）で、判断カタログの概念をもとに
+  判定対象の種類・照合相手のクラス・スロットを足す。下の「エンジンの前提」は消さない。
+  generated/ 配下の OWL / SHACL / Pydantic はこのファイルから生成する（手編集禁止）。
+version: 0.1.0
+prefixes:
+  linkml: https://w3id.org/linkml/
+  case: https://example.org/{{name}}#
+  charge: https://example.org/vocab/charge#
+  party: https://example.org/vocab/party#
+  skos: http://www.w3.org/2004/02/skos/core#
+default_prefix: case
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  # --- エンジンの前提（コードが使う。名前を変えない） -----------------------------------
+  Document:
+    abstract: true
+    description: 書類の共通部分
+    slots: [id, document_number, document_date, currency, total_amount]
+
+  Line:
+    description: 明細（区分は SKOS の charge:xxx）
+    slots: [charge_type, label_raw, quantity, unit_price, amount, unmapped]
+
+  ChargeAmount:
+    description: 区分ごとの合計（判定対象の charge_totals や契約単価で使う）
+    slots: [charge_type, amount]
+
+  Supplier:
+    description: 取引先（SKOS の party 概念と対応）
+    slots: [id, name]
+
+  # --- 業務ごとに変える（domain.yaml の target・references と合わせる） ---------------
+  Target:
+    is_a: Document
+    abstract: true
+    description: 判定対象の書類（親クラス）
+    slots: [supplier, supplier_name_raw, lines, charge_totals]
+
+  TargetDocument:
+    is_a: Target
+    description: 判定対象の書類（種類が1つのときのひな形）
+
+slots:
+  id:
+    identifier: true
+    range: uriorcurie
+  document_number:
+    description: 書類番号
+  document_date:
+    range: date
+  currency:
+    range: Currency
+  total_amount:
+    range: decimal
+  supplier:
+    range: uriorcurie
+    description: 正規化後の取引先（party:xxx）
+  supplier_name_raw:
+    description: 書類に書かれた取引先名（正規化前）
+  name:
+  lines:
+    range: Line
+    multivalued: true
+    inlined_as_list: true
+  charge_totals:
+    range: ChargeAmount
+    multivalued: true
+    inlined_as_list: true
+    description: 区分別合計（match ノードが明細から計算して付与）
+  charge_type:
+    range: uriorcurie
+    description: 明細の区分（SKOS charge:xxx）
+  label_raw:
+    description: 書類に書かれた区分名（正規化前）
+  quantity:
+    range: decimal
+  unit_price:
+    range: decimal
+  amount:
+    range: decimal
+  unmapped:
+    range: boolean
+
+enums:
+  Currency:
+    permissible_values:
+      JPY:
+      USD:
+      EUR:
+      CNY:

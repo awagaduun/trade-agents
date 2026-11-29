@@ -152,3 +152,15 @@
 - 確認: 直下の data/samples・rules・eval/cases を退避した状態でも pytest 119件が通る（backlog N-7 を含む）
 - 評価: 変化なし（34件、一致率 1.000）
 - 気づいた課題: サンプルは直下と固定データの2か所にある。直下は make new-case（G-3）で消える前提
+
+## 2026-11-29 G-3 make new-case（サンプルを消して新しい案件を始める）
+- やったこと:
+  - `scripts/new_case.py` と `make new-case NAME=<案件名>`（消す内容を表示して確認。YES=1 で確認なし）
+    - 消す: data/samples、adoption の既存案件、eval/cases、rules のルールと候補、ontology の既存オントロジー、generated、取引先・明細区分の辞書の中身
+    - 置く: templates/new_case/ のひな形（domain.yaml、最小オントロジー〔エンジンの前提＋判定対象 Target〕、空のルール、0件のベースライン、loop の記録、adoption/<案件名>/scope.yaml）
+    - generated/ を作り直す
+  - Makefile の mine / demo はサンプルのパスを決め打ちせず、MINE_FILES= / DEMO_FILES= で指定（既定はサンプルがあればそれ）
+  - レビュー画面はサンプルがなくても起動する
+  - tests/test_new_case.py（3件）: サンプルが消えること、空の状態でコンパイルと評価が通ること、ひな形の判定対象にルールYAMLを1件足すと src/ を変えずに判定が変わること
+- 確認: リポジトリのコピーで make new-case → loop_check（ruff・pytest 122件・make gen 差分なし・評価 0件）が通る。コピーにサンプルの残りがないこと
+- 評価: 変化なし（直下はまだサンプルのまま。34件、一致率 1.000）
